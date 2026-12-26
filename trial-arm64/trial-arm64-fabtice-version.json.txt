@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "version": "1.0.4",
+  "publishedAt": "2026-12-26T18:03:27Z",
+  "notes": "### Essai\n- Une version factice, pour l'essai de la mise à jour.",
+  "page": "https://github.com/pelikast/fabtice/releases/tag/v1.0.4",
+  "minimumSystemVersion": "12.0",
+  "downloads": {
+    "arm64": {
+      "name": "Fabtice-mac-apple-silicon.zip",
+      "url": "https://github.com/pelikast/fabtice/releases/download/v1.0.4/Fabtice-mac-apple-silicon.zip",
+      "sha256": "d57c34ae50a6fcc4a821ad825057879df0a8193c5706d58d6629d66aea39ce98",
+      "size": 131844781
+    },
+    "x64": {
+      "name": "Fabtice-mac-intel.zip",
+      "url": "https://github.com/pelikast/fabtice/releases/download/v1.0.4/Fabtice-mac-intel.zip",
+      "sha256": "ae3fe2754af4d2c928143b21c22e6a253fdad324298990acc2193b9358843d2d",
+      "size": 1100000
+    }
+  }
+}

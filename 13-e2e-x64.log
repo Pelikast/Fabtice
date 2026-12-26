@@ -1,0 +1,344 @@
+### logs/logs-intel/13-e2e-x64.log (343 lines, last 400 shown)
+### step 13-e2e-x64 — 2026-12-26T18:06:08Z — Darwin 24.6.0 x86_64
+
+> fabtice-desktop@1.0.3 test:e2e
+> node --test --test-concurrency=1 "test/e2e/*.test.js"
+
+TAP version 13
+# Subtest: the fine chord model runs in the app, from the settings, and says what it cost
+ok 1 - the fine chord model runs in the app, from the settings, and says what it cost # SKIP set FABTICE_E2E_ANALYSIS_FINE=1 (downloads 68 MB, takes minutes)
+  ---
+  duration_ms: 1.463091
+  type: 'test'
+  ...
+# Subtest: the fine chord model also listens to the separated parts when asked
+ok 2 - the fine chord model also listens to the separated parts when asked # SKIP set FABTICE_E2E_ANALYSIS_FINE=1 (downloads about 80 MB, takes minutes)
+  ---
+  duration_ms: 0.283032
+  type: 'test'
+  ...
+# Subtest: the real analysis runs in the app under the shipped policy, keeps its tools, and does not download them twice
+ok 3 - the real analysis runs in the app under the shipped policy, keeps its tools, and does not download them twice # SKIP set FABTICE_E2E_ANALYSIS=1 (downloads the analysis tools, about 18 MB)
+  ---
+  duration_ms: 1.980039
+  type: 'test'
+  ...
+# Subtest: « Appliquer » renders with the real renderer in the app and the engine plays the rendered audio
+ok 4 - « Appliquer » renders with the real renderer in the app and the engine plays the rendered audio
+  ---
+  duration_ms: 22236.929892
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# Subtest: sleep and wake give the audio output back; the audio journal reaches the diagnostic window and the disk
+ok 5 - sleep and wake give the audio output back; the audio journal reaches the diagnostic window and the disk
+  ---
+  duration_ms: 7673.082929
+  type: 'test'
+  ...
+# Subtest: the sound exported in the app lands on disk: a WAV mix, a ZIP of tracks, an mp3 and a flac
+ok 6 - the sound exported in the app lands on disk: a WAV mix, a ZIP of tracks, an mp3 and a flac
+  ---
+  duration_ms: 21405.622117
+  type: 'test'
+  ...
+# Subtest: the sheets of the print window are saved as a PDF from the app, page for page; « Imprimer » goes to the chosen printer or opens the system dialog
+ok 7 - the sheets of the print window are saved as a PDF from the app, page for page; « Imprimer » goes to the chosen printer or opens the system dialog
+  ---
+  duration_ms: 21633.501973
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# Subtest: a right click in the link field offers Couper, Copier, Coller, Tout sélectionner, and « Coller » pastes the link; on selected text only Copier; nowhere else, nothing
+ok 8 - a right click in the link field offers Couper, Copier, Coller, Tout sélectionner, and « Coller » pastes the link; on selected text only Copier; nowhere else, nothing
+  ---
+  duration_ms: 6435.70795
+  type: 'test'
+  ...
+# Subtest: the Ableton Live project is a real folder with its sub-folders, its sets naming the files where they are
+ok 9 - the Ableton Live project is a real folder with its sub-folders, its sets naming the files where they are
+  ---
+  duration_ms: 31918.559805
+  type: 'test'
+  ...
+# Subtest: the folder for Logic Pro is a real folder where the panel said, never over an existing one
+ok 10 - the folder for Logic Pro is a real folder where the panel said, never over an existing one
+  ---
+  duration_ms: 27296.807071
+  type: 'test'
+  ...
+# Subtest: the app starts on the real interface, isolated, with the link field
+ok 11 - the app starts on the real interface, isolated, with the link field
+  ---
+  duration_ms: 5737.835173
+  type: 'test'
+  ...
+# Subtest: the bridge called from the interface page returns audio bytes (stub yt-dlp)
+ok 12 - the bridge called from the interface page returns audio bytes (stub yt-dlp)
+  ---
+  duration_ms: 6982.996348
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# Subtest: yt-dlp install, then extraction refused until installed (page-driven)
+ok 13 - yt-dlp install, then extraction refused until installed (page-driven)
+  ---
+  duration_ms: 5628.956298
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# Subtest: the diagnostic window opens from the menu and works with the stub
+ok 14 - the diagnostic window opens from the menu and works with the stub
+  ---
+  duration_ms: 5123.192773
+  type: 'test'
+  ...
+# Subtest: the file downloads inside the app and decodes to the chart; « Ouvrir dans iReal Pro » reaches the system once, with that link only
+ok 15 - the file downloads inside the app and decodes to the chart; « Ouvrir dans iReal Pro » reaches the system once, with that link only
+  ---
+  duration_ms: 13535.981104
+  type: 'test'
+  ...
+# engine: at, clock 0:00,0 -> 0:00,1
+# Subtest: first launch: link → import → waveform → play → loop and key → relaunch
+ok 16 - first launch: link → import → waveform → play → loop and key → relaunch
+  ---
+  duration_ms: 13441.986469
+  type: 'test'
+  ...
+# Subtest: a live stream is refused in French, the app stays usable, a file imports
+ok 17 - a live stream is refused in French, the app stays usable, a file imports
+  ---
+  duration_ms: 6046.674624
+  type: 'test'
+  ...
+# steps seen (5.8 s): ["Recherche du morceau…","Préparation du téléchargement…","Téléchargement du son…0 %","Téléchargement du son…25 %","Téléchargement du son…50 %","Téléchargement du son…75 %","Téléchargement du son…100 %","Préparation du son…","Ouverture du morceau…"]
+# Subtest: slow start, known size: preparation first (no figure), then real percentages, then decoding
+ok 18 - slow start, known size: preparation first (no figure), then real percentages, then decoding
+  ---
+  duration_ms: 8987.930003
+  type: 'test'
+  ...
+# steps seen: ["Recherche du morceau…","Préparation du téléchargement…","Téléchargement du son…3 ko reçus","Téléchargement du son…12 ko reçus","Téléchargement du son…24 ko reçus","Téléchargement du son…34 ko reçus","Téléchargement du son…100 %","Préparation du son…","Ouverture du morceau…"]
+# Subtest: unknown size: the amount received, never a percentage while downloading
+ok 19 - unknown size: the amount received, never a percentage while downloading
+  ---
+  duration_ms: 6384.091603
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# [diagnostic warning] No available adapters.
+# [diagnostic warning] No available adapters.
+# Subtest: the diagnostic window copies the report of the last import made from the interface
+ok 20 - the diagnostic window copies the report of the last import made from the interface
+  ---
+  duration_ms: 12245.897327
+  type: 'test'
+  ...
+# Subtest: the menu bar: the page's commands, greyed out as in the app, run in the page, never twice
+ok 21 - the menu bar: the page's commands, greyed out as in the app, run in the page, never twice
+  ---
+  duration_ms: 10590.537537
+  type: 'test'
+  ...
+# Subtest: a piece saved, then reopened at launch: « not modified », the same file; its file gone: « modified »
+ok 22 - a piece saved, then reopened at launch: « not modified », the same file; its file gone: « modified »
+  ---
+  duration_ms: 27597.54905
+  type: 'test'
+  ...
+# \# 1280x800: {"vw":1280,"vh":800,"scrolls":false,"link":235.203125,"project":306.09375,"recents":326.984375,"stems":484.546875,"formats":610.296875,"recentLines":3,"dialogBottom":653.1875}
+# \# 960x640: {"vw":960,"vh":640,"scrolls":false,"link":156.09375,"project":224.984375,"recents":243.875,"stems":397.4375,"formats":521.1875,"recentLines":3,"dialogBottom":558.078125}
+# Subtest: the opening dialog is in order and fits at 1280 × 800 and 960 × 640 with the link field and recent projects
+ok 23 - the opening dialog is in order and fits at 1280 × 800 and 960 × 640 with the link field and recent projects
+  ---
+  duration_ms: 4422.272481
+  type: 'test'
+  ...
+# Subtest: the message of the chord charts comes over the opening screen; « Non merci » with the box ends it for good
+ok 24 - the message of the chord charts comes over the opening screen; « Non merci » with the box ends it for good
+  ---
+  duration_ms: 6753.429435
+  type: 'test'
+  ...
+# Subtest: a project saved in the app opens in a fresh app from the Finder, everything restored
+ok 25 - a project saved in the app opens in a fresh app from the Finder, everything restored
+  ---
+  duration_ms: 42493.476528
+  type: 'test'
+  ...
+# Subtest: « Enregistrer » and « Enregistrer sous… » in the app: the project's file, written safely and fast; the alert on closing and quitting
+ok 26 - « Enregistrer » and « Enregistrer sous… » in the app: the project's file, written safely and fast; the alert on closing and quitting
+  ---
+  duration_ms: 34316.438163
+  type: 'test'
+  ...
+# file: 6.2 MB or more stored, back 3.6 s after the launch
+# Subtest: a file of several MB comes back at the next launch, with its settings, and plays
+ok 27 - a file of several MB comes back at the next launch, with its settings, and plays
+  ---
+  duration_ms: 12227.685677
+  type: 'test'
+  ...
+# link: 6.2 MB or more stored, back 3.1 s after the launch
+# Subtest: a piece imported from a link, of several MB, comes back at the next launch
+ok 28 - a piece imported from a link, of several MB, comes back at the next launch
+  ---
+  duration_ms: 11935.602979
+  type: 'test'
+  ...
+# Subtest: a launch cut short during a restore: the piece is offered, kept, and opens on « Rouvrir »
+ok 29 - a launch cut short during a restore: the piece is offered, kept, and opens on « Rouvrir »
+  ---
+  duration_ms: 11987.576899
+  type: 'test'
+  ...
+# IndexedDB on fabtice://app: 57.7 MB written in 3.5 s; private file system: written 29360128
+# after the relaunch: both tracks read back in 0.6 s; private file system: read back 29360128
+# Subtest: separated instruments of real size are kept on the app origin and read back after a relaunch
+ok 30 - separated instruments of real size are kept on the app origin and read back after a relaunch
+  ---
+  duration_ms: 9948.471829
+  type: 'test'
+  ...
+# Subtest: the real separation runs in the app under the shipped policy, shows the instruments and reports to the diagnostic window
+ok 31 - the real separation runs in the app under the shipped policy, shows the instruments and reports to the diagnostic window # SKIP set FABTICE_E2E_SEPARATION=1 (downloads SCNet, 13 MB, and separates 38 s)
+  ---
+  duration_ms: 2.58451
+  type: 'test'
+  ...
+# Subtest: the Mac app downloads the chart collections itself: bridge rules, then the whole offer
+ok 32 - the Mac app downloads the chart collections itself: bridge rules, then the whole offer
+  ---
+  duration_ms: 6455.082596
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# === Fabtice — diagnostic ===
+# Date : 2026-12-26T18:13:21.390Z
+# App : Fabtice 1.0.3 (commit 7046c8f82f, construit le 2026-12-26T17:48:30Z, run 51984554429)
+# Electron 43.8.9 · Chromium 150.0.7871.250 · Node 24.22.1 · V8 15.0.245.31-electron.0
+# Système : macOS 15.8.3 (noyau 24.6.0)
+# Processeur : Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz · 4 cœurs · 14 Go de mémoire
+# Architecture du processus : x64 · sous Rosetta : non
+# Moteur JS pour yt-dlp : node = ~/work/_temp/app/Fabtice.app/Contents/MacOS/Fabtice avec ELECTRON_RUN_AS_NODE=1 → répond v24.22.1 (359 ms)
+# yt-dlp : 2099.01.01-stub · source : variable FABTICE_YTDLP_PATH · chemin : ~/work/Fabtice/Fabtice/desktop/test/fixtures/stub-yt-dlp.js
+# --- Dernière importation ---
+# Lien saisi : https://youtu.be/dQw4w9WgXcQ?list=PL0123456789&t=5
+# URL transmise : https://www.youtube.com/watch?v=dQw4w9WgXcQ (id dQw4w9WgXcQ)
+# Format demandé : bestaudio[ext=m4a][acodec^=mp4a]/bestaudio[ext=m4a]/bestaudio
+# > Étape infos (-J)
+#   Exécutable : ~/work/Fabtice/Fabtice/desktop/test/fixtures/stub-yt-dlp.js
+#   Arguments : ["--ignore-config","--no-playlist","--verbose","--no-js-runtimes","--js-runtimes","node:~/work/_temp/app/Fabtice.app/Contents/MacOS/Fabtice","--cache-dir","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-e2e-hnTLJk/yt-dlp-cache","--format","bestaudio[ext=m4a][acodec^=mp4a]/bestaudio[ext=m4a]/bestaudio","--dump-single-json","--","https://www.youtube.com/watch?v=dQw4w9WgXcQ"]
+#   Code de sortie : 0 · durée 0.95 s
+#   stderr (4 dernières lignes) :
+#     [debug] Command-line config: ["--ignore-config","--no-playlist","--verbose","--no-js-runtimes","--js-runtimes","node:~/work/_temp/app/Fabtice.app/Contents/MacOS/Fabtice","--cache-dir","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-e2e-hnTLJk/yt-dlp-cache","--format","bestaudio[ext=m4a][acodec^=mp4a]/bestaudio[ext=m4a]/bestaudio","--dump-single-json","--","https://www.youtube.com/watch?v=dQw4w9WgXcQ"]
+#     [debug] yt-dlp version stub@2099.01.01 (test stub)
+#     [debug] JS runtimes: node-24.22.1
+#     [youtube] [jsc:node] stub challenge solved
+# > Étape téléchargement
+#   Exécutable : ~/work/Fabtice/Fabtice/desktop/test/fixtures/stub-yt-dlp.js
+#   Arguments : ["--ignore-config","--no-playlist","--verbose","--no-js-runtimes","--js-runtimes","node:~/work/_temp/app/Fabtice.app/Contents/MacOS/Fabtice","--cache-dir","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-e2e-hnTLJk/yt-dlp-cache","--load-info-json","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-058Pjf/info.json","--format","bestaudio[ext=m4a][acodec^=mp4a]/bestaudio[ext=m4a]/bestaudio","--fixup","never","--no-part","--no-mtime","--newline","--output","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-058Pjf/audio.%(ext)s"]
+#   Code de sortie : 0 · durée 0.50 s
+#   stderr (3 dernières lignes) :
+#     [debug] Command-line config: ["--ignore-config","--no-playlist","--verbose","--no-js-runtimes","--js-runtimes","node:~/work/_temp/app/Fabtice.app/Contents/MacOS/Fabtice","--cache-dir","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-e2e-hnTLJk/yt-dlp-cache","--load-info-json","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-058Pjf/info.json","--format","bestaudio[ext=m4a][acodec^=mp4a]/bestaudio[ext=m4a]/bestaudio","--fixup","never","--no-part","--no-mtime","--newline","--output","/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/fabtice-058Pjf/audio.%(ext)s"]
+#     [debug] yt-dlp version stub@2099.01.01 (test stub)
+#     [debug] stub: download starts
+# > Lignes clés de yt-dlp :
+#     [debug] yt-dlp version stub@2099.01.01 (test stub)
+#     [debug] JS runtimes: node-24.22.1
+#     [youtube] [jsc:node] stub challenge solved
+# Vidéo : « Tonalité d’essai » · Fabtice test · 0:04 · live_status not_live
+# Format choisi : 140 · ext m4a · acodec mp4a.40.2 · container m4a_dash · 64 kb/s · 44100 Hz · 2 canaux · protocole https
+# Fichier : audio.m4a · 34279 octets (33.5 Kio)
+# Conteneur détecté : MP4 fragmenté (DASH) — marque « dash », 4 fragments moof · boîtes : ftyp moov sidx moof mdat moof mdat moof mdat moof mdat
+# Durée totale : 1.47 s · dossier temporaire supprimé : oui
+# Résultat : téléchargé
+# Décodage (decodeAudioData) : OK en 35 ms · 2 canaux · 4.023 s (attendu 4 s) · tampon à 44100 Hz (contexte 44100 Hz, source 44100 Hz)
+# Conclusion ffmpeg : Chromium décode le m4a DASH non remuxé → ffmpeg inutile.
+# --- Dernière séparation ---
+# Aucune séparation n’a encore été faite dans cette app.
+# --- Journal audio ---
+# === Fabtice — journal audio ===
+# Copié le 2026-12-26 18:13:18.691
+# Dernière lecture réussie : aucune
+# 2 événement(s), les plus anciens d’abord :
+# 2026-12-26 18:13:16.754  [système] Fabtice démarre
+# 2026-12-26 18:13:18.183  [interface] Page ouverte (Chrome/150.0.7871.250 Electron/43.8.9 Safari/537.36 (Macintosh))
+# --- WebGPU ---
+# navigator.gpu : présent · format de canevas préféré bgra8unorm
+# Adaptateur : aucun (requestAdapter a renvoyé null)
+# position after 1.2 s of playback: 1.22
+# Subtest: DASH m4a: import, decode, play, copy diagnostics
+ok 33 - DASH m4a: import, decode, play, copy diagnostics
+  ---
+  duration_ms: 7882.758102
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# Subtest: WebM/Opus fallback decodes too
+ok 34 - WebM/Opus fallback decodes too
+  ---
+  duration_ms: 4325.941344
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# Subtest: live streams are refused, bad links rejected
+ok 35 - live streams are refused, bad links rejected
+  ---
+  duration_ms: 5388.969396
+  type: 'test'
+  ...
+# Subtest: the bar menu lists its five entries in order, each with its hint
+ok 36 - the bar menu lists its five entries in order, each with its hint
+  ---
+  duration_ms: 7519.143073
+  type: 'test'
+  ...
+# Subtest: « Changer la signature rythmique »: 7/8 for one bar only, the ruler writes it and the return, one undo takes both back
+ok 37 - « Changer la signature rythmique »: 7/8 for one bar only, the ruler writes it and the return, one undo takes both back
+  ---
+  duration_ms: 8120.312243
+  type: 'test'
+  ...
+# Subtest: « Correction de la courbe en tapant le tempo »: the full flow, one correction, one undo step; Escape in a second run changes nothing
+ok 38 - « Correction de la courbe en tapant le tempo »: the full flow, one correction, one undo step; Escape in a second run changes nothing
+  ---
+  duration_ms: 20195.695756
+  type: 'test'
+  ...
+# Subtest: the space bar: with a window or a menu open it never starts the playback; with none open it does
+ok 39 - the space bar: with a window or a menu open it never starts the playback; with none open it does
+  ---
+  duration_ms: 7999.17355
+  type: 'test'
+  ...
+# Subtest: Ctrl + Z and Ctrl + Maj + Z undo and redo a change of the piece, with the Edit menu in place
+ok 40 - Ctrl + Z and Ctrl + Maj + Z undo and redo a change of the piece, with the Edit menu in place
+  ---
+  duration_ms: 3844.925221
+  type: 'test'
+  ...
+# Subtest: the update of the Mac app: search, message, refused archives, manual download
+ok 41 - the update of the Mac app: search, message, refused archives, manual download
+  ---
+  duration_ms: 4317.048781
+  type: 'test'
+  ...
+# [diagnostic warning] No available adapters.
+# [diagnostic warning] No available adapters.
+# Subtest: install: down, then retry on a flaky server, then quiet update note
+ok 42 - install: down, then retry on a flaky server, then quiet update note
+  ---
+  duration_ms: 9463.049369
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 510665.999348

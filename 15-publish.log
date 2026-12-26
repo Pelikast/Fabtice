@@ -1,0 +1,17 @@
+### logs/logs-publish/15-publish.log (16 lines, last 400 shown)
+### step 15-publish — 2026-12-26T18:21:48Z — Linux 7.0.0-1024-azure x86_64
+total 535420
+drwxr-xr-x 2 runner runner      4096 Dec 26 18:21 .
+drwxr-xr-x 6 runner runner      4096 Dec 26 18:21 ..
+-rw-r--r-- 1 runner runner 136342609 Dec 26 18:21 Fabtice-mac-apple-silicon.dmg
+-rw-r--r-- 1 runner runner 131844770 Dec 26 18:21 Fabtice-mac-apple-silicon.zip
+-rw-r--r-- 1 runner runner 142286497 Dec 26 18:21 Fabtice-mac-intel.dmg
+-rw-r--r-- 1 runner runner 137781820 Dec 26 18:21 Fabtice-mac-intel.zip
+== PUBLICATION — dépôt Pelikast/Fabtice, commit 7046c8f82fe093d5268e979f080a9f68af576d5a
+Version 1.0.3 : app/package.json, desktop/package.json et CHANGELOG.md concordent.
+$ git ls-remote --tags origin refs/tags/v1.0.3
+5ed6870e3d3416cf7b46e922ac17c0ba77aa83b8	refs/tags/v1.0.3
+$ gh api repos/Pelikast/Fabtice/releases?per_page=100
+5 release(s) : v1.0.3, v1.0.2, v1.0.1, v1.0.0, desktop-dev (préversion)
+RIEN À PUBLIER : la version v1.0.3 est déjà publiée (https://github.com/Pelikast/Fabtice/releases/tag/v1.0.3). Rien n’est publié ni modifié (pas de fichier remplacé, pas d’étiquette déplacée).
+Pour publier une nouvelle version : changer le numéro dans app/package.json et desktop/package.json, ajouter sa section en tête de CHANGELOG.md, pousser sur main.

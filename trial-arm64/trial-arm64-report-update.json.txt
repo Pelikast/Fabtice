@@ -1,0 +1,16 @@
+{
+  "version": "1.0.4",
+  "pid": 6453,
+  "execPath": "/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps/Fabtice.app/Contents/MacOS/Fabtice",
+  "place": {
+    "ok": true,
+    "bundle": "/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps/Fabtice.app",
+    "folder": "/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps"
+  },
+  "cleaned": {
+    "removedAside": true,
+    "removedStaging": 0
+  },
+  "asideLeft": false,
+  "at": "2026-12-26T18:03:40.854Z"
+}

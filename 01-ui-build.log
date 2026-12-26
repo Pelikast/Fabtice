@@ -1,0 +1,146 @@
+### logs/logs-build/01-ui-build.log (145 lines, last 400 shown)
+### step 01-ui-build — 2026-12-26T17:48:11Z — Darwin 24.6.0 arm64
+
+> fabtice-app@1.0.3 build:desktop
+> vite build --mode desktop
+
+[36mvite v8.3.8 [32mbuilding client environment for desktop...[36m[39m
+transforming...
+✓ 394 modules transformed.
+rendering chunks...
+computing gzip size...
+../desktop/ui/assets/rolldown-runtime-I1t7kcUN.js                           0.41 kB
+../desktop/ui/assets/bsr-norm-DzcPwrrb.onnx                                 0.78 kB
+../desktop/ui/index.html                                                    0.98 kB │ gzip:     0.47 kB
+../desktop/ui/assets/LICENSE-audio-encode-flac.txt                          1.06 kB │ gzip:     0.65 kB
+../desktop/ui/assets/LICENSE-wasm-media-encoders.txt                        1.07 kB │ gzip:     0.65 kB
+../desktop/ui/assets/LICENSE-signalsmith-linear.txt                         1.07 kB │ gzip:     0.66 kB
+../desktop/ui/assets/LICENSE-signalsmith-stretch.txt                        1.09 kB │ gzip:     0.67 kB
+../desktop/ui/assets/LICENSE-onnxruntime-web.txt                            1.22 kB │ gzip:     0.74 kB
+../desktop/ui/assets/meta-Bk7MnnYO.js                                       2.06 kB
+../desktop/ui/assets/flac-encode-DIHoZrPO.js                                2.40 kB
+../desktop/ui/assets/LICENSE-libflac.txt                                    2.86 kB │ gzip:     1.38 kB
+../desktop/ui/assets/encode.worker-DJxLGdjE.js                              3.29 kB
+../desktop/ui/assets/LICENSE-NotoMusic.txt                                  4.37 kB │ gzip:     1.97 kB
+../desktop/ui/assets/LICENSE-Fraunces.txt                                   4.50 kB │ gzip:     2.00 kB
+../desktop/ui/assets/LICENSE-InstrumentSans.txt                             4.53 kB │ gzip:     2.00 kB
+../desktop/ui/assets/es-DYcwLNXc.js                                         5.28 kB
+../desktop/ui/assets/bsr-join-DYP66RDw.onnx                                 7.26 kB
+../desktop/ui/assets/worker-C5F7BnkI.js                                     7.76 kB
+../desktop/ui/assets/bsr-band-NmOcXqET.onnx                                 8.66 kB
+../desktop/ui/assets/bsr-time-DjDxUboi.onnx                                 9.77 kB
+../desktop/ui/assets/sheetsage2-cross-B-FySOi5.onnx                        19.24 kB
+../desktop/ui/assets/ort-wasm-simd-threaded-DN_1uOdW.mjs                   24.73 kB
+../desktop/ui/assets/processor-ChGnEMso.js                                 25.70 kB
+../desktop/ui/assets/LICENSE-lame.txt                                      27.06 kB │ gzip:     9.61 kB
+../desktop/ui/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2      30.09 kB
+../desktop/ui/assets/LICENSE-rubberband-GPL.txt                            30.26 kB │ gzip:     6.07 kB
+../desktop/ui/assets/ort.wasm.min-B0udrbSB.js                              51.68 kB
+../desktop/ui/assets/ort-wasm-simd-threaded.asyncify-C87S2c-s.mjs          53.45 kB
+../desktop/ui/assets/bsr-mask-J1OFWDpA.onnx                                56.21 kB
+../desktop/ui/assets/noto-music-music-400-normal-CksxHXl6.woff2            56.32 kB
+../desktop/ui/assets/bsr-split-BsQ5iJw3.onnx                               59.40 kB
+../desktop/ui/assets/ort.webgpu.min-CdaWd9iT.js                            68.89 kB
+../desktop/ui/assets/instruments.worker-DhuP_DSE.js                        69.05 kB
+../desktop/ui/assets/separation.worker-D6AFxME2.js                         74.40 kB
+../desktop/ui/assets/signalsmith-nosimd-CxQ0jmwS.wasm                      83.71 kB │ gzip:    35.25 kB
+../desktop/ui/assets/sheetsage2-step-DO-1SgS4.onnx                         87.51 kB
+../desktop/ui/assets/fraunces-latin-full-normal-CFFu7zhK.woff2            121.01 kB
+../desktop/ui/assets/mp3-BxzrsqzD.wasm                                    132.99 kB │ gzip:    67.16 kB
+../desktop/ui/assets/fraunces-latin-full-italic-D2JnYqd-.woff2            149.72 kB
+../desktop/ui/assets/analysis.worker-hRhLxhBA.js                          191.48 kB
+../desktop/ui/assets/libflac.wasm-BH8NyNqt.js                             244.53 kB
+../desktop/ui/assets/sheetsage2-enc-1-aSAiEWZa.onnx                       277.49 kB
+../desktop/ui/assets/sheetsage2-enc-2-ixS_gEeI.onnx                       277.51 kB
+../desktop/ui/assets/sheetsage2-enc-3-BoY_YnQE.onnx                       277.65 kB
+../desktop/ui/assets/sheetsage2-enc-4-Lw-Kr617.onnx                       277.99 kB
+../desktop/ui/assets/sheetsage2-enc-5-BRD-h944.onnx                       278.59 kB
+../desktop/ui/assets/sheetsage2-enc-0-D6Nb_SVv.onnx                       335.02 kB
+../desktop/ui/assets/rubberband-nosimd-BPYr609o.wasm                      486.03 kB │ gzip:   157.63 kB
+../desktop/ui/assets/tsumugi-chords.graph-BMj9CsIU.onnx                 1,356.05 kB
+../desktop/ui/assets/ort-wasm-simd-threaded-qh98TCA_.wasm              14,848.85 kB │ gzip: 3,878.24 kB
+../desktop/ui/assets/ort-wasm-simd-threaded.asyncify-AkdHdxrx.wasm     28,747.73 kB │ gzip: 7,279.10 kB
+../desktop/ui/assets/index-CpekBvWk.css                                   129.23 kB │ gzip:    23.75 kB
+../desktop/ui/assets/assets-DzdJ13IR.js                                     0.08 kB │ gzip:     0.09 kB
+../desktop/ui/assets/assets-DsaTdKEX.js                                     0.16 kB │ gzip:     0.14 kB
+../desktop/ui/assets/fromDesktop-DrVNdBvC.js                                0.81 kB │ gzip:     0.48 kB
+../desktop/ui/assets/start-b1htVDEl.js                                     23.66 kB │ gzip:     9.83 kB
+../desktop/ui/assets/index-DJxZuB0p.js                                  1,139.64 kB │ gzip:   364.53 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/separation/models.ts is dynamically imported by src/separation/mock.ts but also statically imported by src/demo/start.ts, src/main.tsx, src/separation/runner.ts, src/separation/useChoice.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/structure/instruments/index.ts is dynamically imported by src/structure/gather.ts but also statically imported by src/components/AnalysisStatus.tsx, dynamic import will not move module into another chunk.
+[39m
+[32m✓ built in 1.62s[39m
+../desktop/ui:
+total 8
+drwxr-xr-x   4 runner  staff   128 Dec 26 17:48 .
+drwxr-xr-x  10 runner  staff   320 Dec 26 17:48 ..
+drwxr-xr-x  58 runner  staff  1856 Dec 26 17:48 assets
+-rw-r--r--   1 runner  staff   983 Dec 26 17:48 index.html
+
+../desktop/ui/assets:
+total 98264
+drwxr-xr-x  58 runner  staff      1856 Dec 26 17:48 .
+drwxr-xr-x   4 runner  staff       128 Dec 26 17:48 ..
+-rw-r--r--   1 runner  staff    191489 Dec 26 17:48 analysis.worker-hRhLxhBA.js
+-rw-r--r--   1 runner  staff       164 Dec 26 17:48 assets-DsaTdKEX.js
+-rw-r--r--   1 runner  staff        80 Dec 26 17:48 assets-DzdJ13IR.js
+-rw-r--r--   1 runner  staff      8665 Dec 26 17:48 bsr-band-NmOcXqET.onnx
+-rw-r--r--   1 runner  staff      7261 Dec 26 17:48 bsr-join-DYP66RDw.onnx
+-rw-r--r--   1 runner  staff     56218 Dec 26 17:48 bsr-mask-J1OFWDpA.onnx
+-rw-r--r--   1 runner  staff       780 Dec 26 17:48 bsr-norm-DzcPwrrb.onnx
+-rw-r--r--   1 runner  staff     59409 Dec 26 17:48 bsr-split-BsQ5iJw3.onnx
+-rw-r--r--   1 runner  staff      9770 Dec 26 17:48 bsr-time-DjDxUboi.onnx
+-rw-r--r--   1 runner  staff      3293 Dec 26 17:48 encode.worker-DJxLGdjE.js
+-rw-r--r--   1 runner  staff      5281 Dec 26 17:48 es-DYcwLNXc.js
+-rw-r--r--   1 runner  staff      2409 Dec 26 17:48 flac-encode-DIHoZrPO.js
+-rw-r--r--   1 runner  staff    149720 Dec 26 17:48 fraunces-latin-full-italic-D2JnYqd-.woff2
+-rw-r--r--   1 runner  staff    121016 Dec 26 17:48 fraunces-latin-full-normal-CFFu7zhK.woff2
+-rw-r--r--   1 runner  staff       813 Dec 26 17:48 fromDesktop-DrVNdBvC.js
+-rw-r--r--   1 runner  staff    129232 Dec 26 17:48 index-CpekBvWk.css
+-rw-r--r--   1 runner  staff   1139640 Dec 26 17:48 index-DJxZuB0p.js
+-rw-r--r--   1 runner  staff     30092 Dec 26 17:48 instrument-sans-latin-wght-normal-BbzFLZTg.woff2
+-rw-r--r--   1 runner  staff     69058 Dec 26 17:48 instruments.worker-DhuP_DSE.js
+-rw-r--r--   1 runner  staff    244533 Dec 26 17:48 libflac.wasm-BH8NyNqt.js
+-rw-r--r--   1 runner  staff      1067 Dec 26 17:48 LICENSE-audio-encode-flac.txt
+-rw-r--r--   1 runner  staff      4504 Dec 26 17:48 LICENSE-Fraunces.txt
+-rw-r--r--   1 runner  staff      4538 Dec 26 17:48 LICENSE-InstrumentSans.txt
+-rw-r--r--   1 runner  staff     27066 Dec 26 17:48 LICENSE-lame.txt
+-rw-r--r--   1 runner  staff      2869 Dec 26 17:48 LICENSE-libflac.txt
+-rw-r--r--   1 runner  staff      4379 Dec 26 17:48 LICENSE-NotoMusic.txt
+-rw-r--r--   1 runner  staff      1225 Dec 26 17:48 LICENSE-onnxruntime-web.txt
+-rw-r--r--   1 runner  staff     30260 Dec 26 17:48 LICENSE-rubberband-GPL.txt
+-rw-r--r--   1 runner  staff      1074 Dec 26 17:48 LICENSE-signalsmith-linear.txt
+-rw-r--r--   1 runner  staff      1093 Dec 26 17:48 LICENSE-signalsmith-stretch.txt
+-rw-r--r--   1 runner  staff      1070 Dec 26 17:48 LICENSE-wasm-media-encoders.txt
+-rw-r--r--   1 runner  staff      2068 Dec 26 17:48 meta-Bk7MnnYO.js
+-rw-r--r--   1 runner  staff    132999 Dec 26 17:48 mp3-BxzrsqzD.wasm
+-rw-r--r--   1 runner  staff     56324 Dec 26 17:48 noto-music-music-400-normal-CksxHXl6.woff2
+-rw-r--r--   1 runner  staff     24738 Dec 26 17:48 ort-wasm-simd-threaded-DN_1uOdW.mjs
+-rw-r--r--   1 runner  staff  14848852 Dec 26 17:48 ort-wasm-simd-threaded-qh98TCA_.wasm
+-rw-r--r--   1 runner  staff  28747738 Dec 26 17:48 ort-wasm-simd-threaded.asyncify-AkdHdxrx.wasm
+-rw-r--r--   1 runner  staff     53457 Dec 26 17:48 ort-wasm-simd-threaded.asyncify-C87S2c-s.mjs
+-rw-r--r--   1 runner  staff     51689 Dec 26 17:48 ort.wasm.min-B0udrbSB.js
+-rw-r--r--   1 runner  staff     68899 Dec 26 17:48 ort.webgpu.min-CdaWd9iT.js
+-rw-r--r--   1 runner  staff     25702 Dec 26 17:48 processor-ChGnEMso.js
+-rw-r--r--   1 runner  staff       418 Dec 26 17:48 rolldown-runtime-I1t7kcUN.js
+-rw-r--r--   1 runner  staff    486033 Dec 26 17:48 rubberband-nosimd-BPYr609o.wasm
+-rw-r--r--   1 runner  staff     74404 Dec 26 17:48 separation.worker-D6AFxME2.js
+-rw-r--r--   1 runner  staff     19249 Dec 26 17:48 sheetsage2-cross-B-FySOi5.onnx
+-rw-r--r--   1 runner  staff    335022 Dec 26 17:48 sheetsage2-enc-0-D6Nb_SVv.onnx
+-rw-r--r--   1 runner  staff    277492 Dec 26 17:48 sheetsage2-enc-1-aSAiEWZa.onnx
+-rw-r--r--   1 runner  staff    277515 Dec 26 17:48 sheetsage2-enc-2-ixS_gEeI.onnx
+-rw-r--r--   1 runner  staff    277650 Dec 26 17:48 sheetsage2-enc-3-BoY_YnQE.onnx
+-rw-r--r--   1 runner  staff    277991 Dec 26 17:48 sheetsage2-enc-4-Lw-Kr617.onnx
+-rw-r--r--   1 runner  staff    278593 Dec 26 17:48 sheetsage2-enc-5-BRD-h944.onnx
+-rw-r--r--   1 runner  staff     87515 Dec 26 17:48 sheetsage2-step-DO-1SgS4.onnx
+-rw-r--r--   1 runner  staff     83719 Dec 26 17:48 signalsmith-nosimd-CxQ0jmwS.wasm
+-rw-r--r--   1 runner  staff     23669 Dec 26 17:48 start-b1htVDEl.js
+-rw-r--r--   1 runner  staff   1356051 Dec 26 17:48 tsumugi-chords.graph-BMj9CsIU.onnx
+-rw-r--r--   1 runner  staff      7766 Dec 26 17:48 worker-C5F7BnkI.js

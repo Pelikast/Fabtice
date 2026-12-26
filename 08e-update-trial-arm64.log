@@ -1,0 +1,24 @@
+### logs/logs-build/08e-update-trial-arm64.log (23 lines, last 400 shown)
+### step 08e-update-trial-arm64 — 2026-12-26T18:03:24Z — Darwin 24.6.0 arm64
+[trial 18:03:24] work folder /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp
+[trial 18:03:27] installed version 1.0.3, fake newer build 1.0.4 (arm64)
+[trial 18:03:27] version file {"name":"Fabtice-mac-apple-silicon.zip","url":"https://github.com/pelikast/fabtice/releases/download/v1.0.4/Fabtice-mac-apple-silicon.zip","sha256":"d57c34ae50a6fcc4a821ad825057879df0a8193c5706d58d6629d66aea39ce98","size":131844781}
+[trial 18:03:27] ---- update to the fake newer version, relaunch, old copy removed
+[trial 18:03:31] check {"phase":"available","available":"1.0.4","blocked":null,"error":null}
+[trial 18:03:40] phases seen downloading → preparing
+[trial 18:03:41] relaunched app {"version":"1.0.4","pid":6453,"execPath":"/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps/Fabtice.app/Contents/MacOS/Fabtice","place":{"ok":true,"bundle":"/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps/Fabtice.app","folder":"/private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps"},"cleaned":{"removedAside":true,"removedStaging":0},"asideLeft":false,"at":"2026-12-26T18:03:40.854Z"}
+[trial 18:03:41] relaunch log: (empty)
+[trial 18:03:43] codesign 0 /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps/Fabtice.app: valid on disk | /private/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/fabtice-trial-jdmfWp/Applications d’essai é/Mes apps/Fabtice.app: satisfies its Designated Requirement
+[trial 18:03:43] quarantine attribute of the new bundle: none
+[trial 18:03:44] ---- update to the fake newer version, relaunch, old copy removed: ok
+[trial 18:03:44] ---- a tampered archive is refused; the installed app is unchanged and starts
+[trial 18:03:56] ---- a tampered archive is refused; the installed app is unchanged and starts: ok
+[trial 18:03:56] ---- a folder this account cannot write: said, nothing touched
+[trial 18:04:02] ---- a folder this account cannot write: said, nothing touched: ok
+[trial 18:04:02] ---- the protected place of App Translocation (path rule): said, nothing touched
+[trial 18:04:07] ---- the protected place of App Translocation (path rule): said, nothing touched: ok
+[trial 18:04:07] ==== all done
+[trial 18:04:07] update to the fake newer version, relaunch, old copy removed: ok (17 s)
+[trial 18:04:07] a tampered archive is refused; the installed app is unchanged and starts: ok (12 s)
+[trial 18:04:07] a folder this account cannot write: said, nothing touched: ok (5 s)
+[trial 18:04:07] the protected place of App Translocation (path rule): said, nothing touched: ok (5 s)
