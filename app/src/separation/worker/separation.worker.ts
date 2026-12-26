@@ -23,16 +23,23 @@ import ortGpuBinary from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?u
 import type * as Ort from 'onnxruntime-web/wasm';
 import { readPcm, type PcmAudio } from '../../audio/pcm';
 import { AnalysisError } from '../../analysis/types';
-import { ensureModels, missingModels } from '../../analysis/models/download';
+import { ensureLargeModel, ensureModels, missingModels, sha256Hex } from '../../analysis/models/download';
 import { openModelStore } from '../../analysis/models/store';
 import type { ModelSpec } from '../../analysis/models';
 import { BadOutputError, planOf, separatePiece, type SegmentModel } from '../engine/pipeline';
 import { ConfigError, parseConfig } from '../engine/plan';
 import { makeRunner, type NetworkOutputs, type Prepared } from '../engine/runners';
+import { openStaged, type StagedGraph, type StagedManifest, type StagedModel } from '../engine/staged';
+import { stagedManifestFor } from '../staged';
 import { createSleeper, createThrottle, separationEase } from '../../settings/easeLoad';
 import { SeparationError, type SeparationErrorCode } from '../types';
 import { SEPARATION_STORE_OPTIONS, SEPARATION_TOOLS_DB } from '../toolsDb';
 import type { FromWorker, GpuFailure, SeparateMessage, ToWorker } from './protocol';
+
+/** The graphs without weights of the staged computation, served by the app (`assets/bs-roformer/`). */
+const STAGE_URLS = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/bs-roformer/*.onnx', { query: '?url', import: 'default', eager: true }) as Record<string, string>).map(([k, v]) => [k.split('/').pop()!, v]),
+);
 
 // The DOM typings of the app do not describe a worker's global scope: only what is used here.
 const scope = self as unknown as {
@@ -107,6 +114,41 @@ function adapterText(info: GpuDeviceLike['adapterInfo'] | undefined): string | n
   return parts.length ? [...new Set(parts)].join(' · ').slice(0, 160) : null;
 }
 
+/** A graph of the staged computation, checked against the manifest. */
+async function stageGraph(g: StagedGraph): Promise<Uint8Array> {
+  const url = STAGE_URLS[g.graph];
+  if (!url) throw new Error(`no graph ${g.graph}`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`a graph could not be read (${res.status})`);
+  const bytes = await res.arrayBuffer();
+  if (bytes.byteLength !== g.bytes || (await sha256Hex(bytes)) !== g.sha256) throw new Error(`the graph ${g.graph} is damaged`);
+  return new Uint8Array(bytes);
+}
+
+/** The network in stages: each session reads only its slices of the tool's file (`Blob.slice`, the file stays on disk). */
+function stagedModel(ort: typeof Ort, manifest: StagedManifest, file: Blob, lean: boolean): Promise<StagedModel> {
+  const graphs = new Map<string, Promise<Uint8Array>>();
+  return openStaged(
+    manifest,
+    {
+      tensor: (data, dims) => new ort.Tensor('float32', data, dims),
+      async open(g, run, compact) {
+        let graph = graphs.get(g.graph);
+        if (!graph) graphs.set(g.graph, (graph = stageGraph(g)));
+        const externalData = await Promise.all((g.runs[run] ?? []).map(async ([a, b], i) => ({ path: `w${i}`, data: new Uint8Array(await file.slice(a, b).arrayBuffer()) })));
+        const s = await ort.InferenceSession.create(await graph, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: compact ? 'disabled' : 'all',
+          logSeverityLevel: 3,
+          externalData,
+        });
+        return { run: (f) => s.run(f as Record<string, Ort.Tensor>), release: () => s.release() };
+      },
+    },
+    { lean, check },
+  );
+}
+
 async function separate(msg: SeparateMessage): Promise<void> {
   const cfg = parseConfig(msg.config);
   const tool: ModelSpec = { id: msg.tool.id, name: msg.tool.name, role: 'séparation', url: msg.tool.url, host: msg.tool.host, licence: msg.tool.licence, bytes: msg.tool.bytes, sha256: msg.tool.sha256 };
@@ -124,9 +166,17 @@ async function separate(msg: SeparateMessage): Promise<void> {
     if (cancelRequested) controller.abort();
   }, 100);
   const t0 = performance.now();
+  // On the processor, a tool the app knows how to compute in stages is read slice by slice, never held whole.
+  const staged = gpu ? null : stagedManifestFor(tool.sha256);
   let bytes: ArrayBuffer | undefined;
+  let file: Blob | null = null;
   try {
-    const files = await ensureModels([tool], {
+    if (staged) {
+      file = await ensureLargeModel(tool, { store, signal: controller.signal, keepParts: true }, (loaded) => {
+        if (missing.length) post({ type: 'download', loaded, total: tool.bytes });
+      });
+    }
+    const files = await ensureModels(staged ? [] : [tool], {
       store,
       signal: controller.signal,
       onProgress: (p) => post({ type: 'download', loaded: p.loaded, total: p.total }),
@@ -136,7 +186,7 @@ async function separate(msg: SeparateMessage): Promise<void> {
   } finally {
     clearInterval(watch);
   }
-  if (!bytes) throw new SeparationError('download-failed', 'the tool is missing');
+  if (!bytes && !file) throw new SeparationError('download-failed', 'the tool is missing');
   post({ type: 'tool', seconds: (performance.now() - t0) / 1000, downloaded: missing.length > 0 });
   check();
 
@@ -149,9 +199,10 @@ async function separate(msg: SeparateMessage): Promise<void> {
   const throttle = createThrottle({ share: ease.duty, sleep: sleeper.sleep });
   const ort = await loadOrt(msg.backend, threads);
   const t1 = performance.now();
-  let session: Ort.InferenceSession;
+  let session: Pick<Ort.InferenceSession, 'release'> & { run(feeds: Record<string, Ort.Tensor>): Promise<unknown> };
   try {
-    session = await ort.InferenceSession.create(new Uint8Array(bytes), {
+    if (staged && file) session = await stagedModel(ort, staged, file, msg.lean === true);
+    else session = await ort.InferenceSession.create(new Uint8Array(bytes!), {
       executionProviders: [gpu && simulated === null ? 'webgpu' : 'wasm'],
       graphOptimizationLevel: 'all',
       freeDimensionOverrides: { batch: 1 },

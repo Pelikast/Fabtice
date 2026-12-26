@@ -303,6 +303,21 @@ structure », accepté le 21 novembre 2026).
   est libre, sinon il est laissé de côté ; les accords posés sur les temps sont toujours gardés.
 - La grille complète simplifiée reste à un ou deux accords par mesure.
 
+## iPad et téléphones (demande et décisions du propriétaire, 26 décembre 2026)
+
+Pas encore publié. Plan, mesures et liste d'essais : `v1/PLAN-IPAD-TELEPHONES.md`.
+
+- Fabtice doit marcher en app web sur les iPad récents et sur la plupart des téléphones, y compris
+  plus anciens avec moins de fonctions : **l'app analyse l'appareil et propose d'elle-même ce qu'il
+  peut faire**.
+- **La tablette et le téléphone séparent les pistes eux-mêmes, avec le meilleur modèle** (le
+  propriétaire a refusé de faire préparer les morceaux par le Mac). BS-RoFormer SW y est calculé
+  **par étapes** sur le processeur, avec des graphes sans poids qui lisent des tranches du fichier
+  téléchargé : 0,45 à 0,8 Go au lieu de 4 Go, même son. Une séparation interrompue reprend où elle
+  en était. À confirmer sur les vrais appareils (vitesse, chaleur).
+- Toute nouvelle fenêtre se vérifie aussi avec `npm run test:tablet` (iPad et iPhone, dans les deux
+  sens, cibles de 40 px).
+
 ## Exigences de qualité
 
 - Le cas de test principal est le jazz ancien (mono, instruments mélangés,

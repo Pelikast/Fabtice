@@ -28,6 +28,7 @@ import { installStructureEvidence } from './structure/gather';
 import { initUpdates, updateHandle } from './update/updates';
 import { otherWindowOpen, subscribeWindows } from './ui/windows';
 import { standardsMessageOpen } from './standards/messageStep';
+import { createAwake } from './util/keepAwake';
 import './styles/index.css';
 
 setLanguage('fr');
@@ -56,6 +57,17 @@ installMenuBar();
     onPower: bridge?.onPower ? (cb) => bridge.onPower!(cb) : null,
     userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
   });
+}
+
+// The screen stays on while a piece plays and while the app computes.
+{
+  const awake = createAwake({ nav: navigator as unknown as Parameters<typeof createAwake>[0]['nav'], doc: document });
+  appStore.subscribe((s) => awake(s.transport.engine === 'playing' || s.separationRun.status === 'running' || s.analysisRun.status === 'running' || s.render.status === 'rendering'));
+}
+// iPhone and iPad: a player, heard even with the silent switch on (where the browser has it).
+{
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
 }
 
 const params = new URLSearchParams(window.location.search);

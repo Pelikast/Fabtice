@@ -1,0 +1,106 @@
+/* Tablets and phones: the widths between the phone and the computer, and fingers.
+   Imported last. */
+
+/* ---------- Tablet upright, small window: the transport on two lines ---------- */
+
+/* Between the phone and about 1100 px, one line cannot hold the position, the sub-grid, the play
+   controls and the settings: the settings get a line of their own. */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 561px) {
+  .bas, .bas:has(.appliquer, .applique) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+  .gauche { display: contents; }
+  .position { grid-area: 1 / 1; }
+  .commandes { grid-area: 1 / 2; }
+  .sous-grille { grid-area: 1 / 3; justify-self: end; }
+  .reglages, .bas:has(.appliquer, .applique) .reglages { grid-area: 2 / 1 / 3 / 4; justify-content: center; gap: 12px; }
+  .bas .reglage, .bas:has(.appliquer, .applique) .reglage { flex: 0 1 230px; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .ou { display: inline; }
+}
+
+/* A phone on its side: one short line. The sub-grid stays in « Réglages », « Tempo et analyse ». */
+@media (min-width: 761px) and (max-width: 1100px) and (max-height: 560px) {
+  .bas, .bas:has(.appliquer, .applique) { grid-template-columns: auto auto minmax(0, 1fr); gap: 12px; padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .bas .sous-grille { display: none; }
+  .bas .temps { font-size: 21px; }
+  .bas .commandes { gap: 6px; }
+  .bas .jouer { width: 46px; height: 46px; }
+  .bas .reglages { gap: 6px; }
+  .bas .reglage { padding: 2px 3px; }
+  .bas .reglage .reglage-nom { font-size: 9px; letter-spacing: 0.05em; }
+  .bas .valeur { min-width: 50px; }
+  .bas .valeur small { display: none; }
+  .bas .metronome { width: 44px; font-size: 0; gap: 0; }
+}
+
+/* The title of the chart keeps its line: the key, the instrument and « Imprimer » go under it. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .feuille-tete { flex-direction: column; gap: 6px; }
+  .feuille-infos { width: 100%; justify-content: space-between; }
+}
+
+/* The column of sections: wide enough for « Solo (Trompette) » beside its two buttons. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .vue-structure { grid-template-columns: 224px minmax(0, 1fr); }
+  .feuille { padding: 26px 18px 36px; }
+  .structure-nom { overflow-wrap: anywhere; }
+}
+
+/* The notch, on a phone or a tablet on its side. */
+.haut, .bas { padding-left: max(22px, env(safe-area-inset-left)); padding-right: max(22px, env(safe-area-inset-right)); }
+@media (max-width: 760px) {
+  .haut, .bas { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+}
+
+/* ---------- Fingers (DESIGN.md: targets of 40 px) ---------- */
+
+@media (pointer: coarse) {
+  /* iOS zooms on a field whose text is under 16 px, and does not zoom back. */
+  input:not([type="range"], [type="checkbox"], [type="radio"]), select, textarea { font-size: 16px; }
+
+  .menu { min-height: 40px; }
+  .choix select, .bascule { height: 40px; }
+  .reglage > .pas { width: 38px; height: 40px; }
+  .cents button { width: 40px; height: 40px; }
+  .outil { min-width: 40px; min-height: 40px; }
+  .imprimer-bouton, .duo button, .duo.instrument button, .editeur-temps .duo button, .structure-mode .duo button, .cle-bouton { min-height: 40px; }
+  .structure-mode .puce, .structure-affichage, .structure-nom, .structure-boucle, .structure-crayon, .structure-actions .lien-encre { min-height: 40px; }
+  .structure-crayon { min-width: 40px; }
+  .ouvrir-projet .lien { display: inline-flex; align-items: center; min-height: 40px; }
+
+  /* Mute and solo side by side: wider, the hit area reaches past them. */
+  .ms { gap: 6px; }
+  .ms button { width: 34px; }
+  /* Sliders: a finger's height, the line drawn stays thin. */
+  .zoom input[type="range"], .panneau-accord input[type="range"] { height: 40px; }
+}
+
+/* A finger resting on a button neither selects its text nor zooms (the timeline and the chart have their own gestures). */
+@media (pointer: coarse) {
+  button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  .grille button { touch-action: pan-y; }
+}
+
+/* « Appliquer » is one box more in the transport. On a phone it takes a line of its own, so that the key and the
+   tempo stay readable down to the smallest screens. */
+@media (pointer: coarse) and (max-width: 760px) {
+  .bas:has(.appliquer, .applique) .reglages { flex-wrap: wrap; }
+  .bas .reglages :is(.appliquer, .applique) { order: 1; flex: 1 0 100%; max-width: none; min-height: 40px; font-size: 13.5px; }
+  .bas .reglages :is(.appliquer, .applique) br { display: none; }
+}
+/* On a tablet on its side the boxes tighten. */
+@media (pointer: coarse) and (min-width: 1101px) and (max-width: 1300px) {
+  .bas:has(.appliquer, .applique) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .bas:has(.appliquer, .applique) .reglages { gap: 6px; }
+  .bas:has(.appliquer, .applique) .reglage { padding: 5px 3px 6px; }
+  .bas:has(.appliquer, .applique) .reglage > .pas { width: 32px; }
+  .bas:has(.appliquer, .applique) .valeur { min-width: 56px; }
+  .bas:has(.appliquer, .applique) .metronome { width: 48px; font-size: 0; gap: 0; }
+  .bas:has(.appliquer, .applique) .bascule { font-size: 0; gap: 0; padding: 0 9px; }
+}
+@media (pointer: coarse) and (max-width: 400px) {
+  /* Narrow to leave the value whole; the hit area goes 5 px past on both sides. */
+  .bas .reglage > .pas { position: relative; width: 32px; }
+  .bas .reglage > .pas::after { content: ""; position: absolute; inset: 0 -5px; }
+}

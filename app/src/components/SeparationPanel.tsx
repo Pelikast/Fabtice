@@ -19,6 +19,8 @@ import { useSeparationProgress } from '../separation/progress';
 import { cancelSeparation, freeSeparatedTracks, separationUsage, startSeparation, type SeparationUsage } from '../separation/runner';
 import { estimateSentence, formatSize, formatWait, useSeparationChoice } from '../separation/useChoice';
 import type { ModelChoice } from '../separation/types';
+import { knownDevice } from '../separation/device';
+import { useUnfinished } from '../separation/unfinishedOffer';
 import { closePanel, togglePanel } from '../store/actions';
 import { showInstruments, showWholePiece, stemName } from '../store/separationActions';
 import { KeptSeparations } from './KeptSeparations';
@@ -84,7 +86,8 @@ export function SeparationEntry() {
 export function SeparationStatus() {
   const run = useApp((s) => s.separationRun);
   const fraction = useSeparationProgress((p) => percent(p.fraction));
-  if (run.status === 'idle') return null;
+  const unfinished = useUnfinished(useSeparationChoice());
+  if (run.status === 'idle' && !unfinished) return null;
   return (
     <button
       className={`analyse-bouton separation-bouton${run.status === 'running' ? ' en-cours' : ''}`}
@@ -92,7 +95,7 @@ export function SeparationStatus() {
       aria-haspopup="dialog"
       onClick={() => togglePanel('separation')}
     >
-      {run.status === 'running' ? t('separation.status', { n: fraction }) : t('separation.statusError')}
+      {run.status === 'running' ? t('separation.status', { n: fraction }) : unfinished ? t('separation.statusResume', { n: unfinished.percent }) : t('separation.statusError')}
     </button>
   );
 }
@@ -131,7 +134,10 @@ function Offer() {
   const duration = useApp((s) => s.project?.duration ?? 0);
   const choice = useSeparationChoice(true);
   const share = useLoadShare();
-  const [wanted, setWanted] = useState<StemId[]>([]);
+  const unfinished = useUnfinished(choice);
+  const [chosen, setWanted] = useState<StemId[] | null>(null);
+  // An interrupted separation goes on with the instruments it was asked for.
+  const wanted = chosen ?? unfinished?.stems ?? [];
   const [cached, setCached] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
@@ -141,7 +147,7 @@ function Offer() {
     };
   }, [choice]);
   if (!choice) return <p className="panneau-note">{t('separation.error.unknown-model')}</p>;
-  const toggle = (s: StemId) => setWanted((w) => (w.includes(s) ? w.filter((x) => x !== s) : [...w, s]));
+  const toggle = (s: StemId) => setWanted(wanted.includes(s) ? wanted.filter((x) => x !== s) : [...wanted, s]);
   return (
     <>
       {run.status === 'error' && (
@@ -154,6 +160,12 @@ function Offer() {
       <p className="panneau-note" data-testid="estimation">
         {estimateSentence(choice, duration, share)}
       </p>
+      {unfinished && (
+        <p className="panneau-avis" data-testid="separation-interrompue">
+          {t('separation.unfinished', { n: unfinished.percent })}
+        </p>
+      )}
+      {knownDevice().phone && <p className="panneau-note">{t('separation.keepOpen')}</p>}
       {cached === false && <FirstDownload choice={choice} />}
       <h3 className="libelle">{t('separation.choose')}</h3>
       <StemChips stems={offeredStems(choice)} pressed={wanted} onToggle={toggle} label={t('separation.choose')} />
@@ -162,7 +174,7 @@ function Offer() {
         <EaseLoadCheck testId="alleger-separation" />
       </div>
       <button className="bouton-cadre" data-testid="lancer-separation" onClick={() => void startSeparation({ stems: wanted })}>
-        {run.status === 'error' ? t('separation.retry') : t('separation.start')}
+        {unfinished ? t('separation.resume') : run.status === 'error' ? t('separation.retry') : t('separation.start')}
       </button>
     </>
   );
@@ -217,6 +229,7 @@ function Running() {
           {t('separation.fallback')}
         </p>
       )}
+      {knownDevice().phone && <p className="panneau-note discret">{t('separation.keepOpen')}</p>}
       <button className="bouton-cadre" onClick={cancelSeparation}>
         {t('separation.cancel')}
       </button>

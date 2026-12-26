@@ -17,7 +17,9 @@ import type { ModelSpec } from '../models';
 import type { ModelStore } from './store';
 import { Sha256 } from './sha256';
 
-export const MAX_ATTEMPTS = 3;
+export const MAX_ATTEMPTS = 5;
+/** Wait after the n-th failure in a row: 0.8, 1.6, 3.2 then 6.4 s (a phone that changes network, a tablet that wakes up). */
+const waitAfter = (failures: number) => 800 * 2 ** (Math.max(1, failures) - 1);
 const PART_BYTES = 2 * 1024 * 1024;
 
 export interface DownloadEnv {
@@ -191,7 +193,7 @@ export async function downloadModel(spec: ModelSpec, env: DownloadEnv, onBytes: 
       if (e instanceof IntegrityError || (started > 0 && latest === started)) await quietly(() => store.clearParts(spec.id));
       if (n < MAX_ATTEMPTS) {
         try {
-          await sleep(800 * n, signal);
+          await sleep(waitAfter(n), signal);
         } catch {
           throw new AnalysisError('cancelled');
         }
@@ -268,12 +270,13 @@ const LARGE_PIECE_BYTES = 8 * 1024 * 1024;
  * A very large file (`ModelSpec.large`: SheetSage2's encoder, 2.5 GB), never held in one buffer:
  * received piece by piece into a Blob, its SHA-256 computed as it comes (`Sha256`), then kept as a
  * Blob (`ModelStore.putBlob`). A dropped connection resumes from the last byte received (`Range`),
- * within this analysis; a page closed during the download starts it again next time. A file already
+ * within this analysis; a page closed during the download starts it again next time, unless `keepParts`
+ * (then the pieces are kept on the device as they come, which takes the room of the file twice for a moment). A file already
  * kept is used after checking its size and recorded digest (reading 2.5 GB back to hash it at each
  * analysis would cost half a minute; it was checked when it was received).
  * `onBytes(received)` as bytes arrive. Rejects with `download-failed` or `cancelled`.
  */
-export async function ensureLargeModel(spec: ModelSpec, env: DownloadEnv, onBytes: (received: number) => void = () => {}): Promise<Blob> {
+export async function ensureLargeModel(spec: ModelSpec, env: DownloadEnv & { keepParts?: boolean }, onBytes: (received: number) => void = () => {}): Promise<Blob> {
   const { store, signal } = env;
   try {
     const kept = await store.getBlob(spec.id);
@@ -289,7 +292,10 @@ export async function ensureLargeModel(spec: ModelSpec, env: DownloadEnv, onByte
   let pendingBytes = 0;
   let received = 0;
   let hash = new Sha256();
-  const restart = () => {
+  let partIndex = 0;
+  const restart = async () => {
+    if (env.keepParts) await quietly(() => store.clearParts(spec.id));
+    partIndex = 0;
     chunks = [];
     pending = [];
     pendingBytes = 0;
@@ -297,63 +303,91 @@ export async function ensureLargeModel(spec: ModelSpec, env: DownloadEnv, onByte
     hash = new Sha256();
     onBytes(0);
   };
-  const flush = () => {
+  const flush = async () => {
     if (!pendingBytes) return;
-    chunks.push(new Blob(pending as BlobPart[]));
+    const piece = new Blob(pending as BlobPart[]);
+    chunks.push(piece);
+    if (env.keepParts) {
+      const index = partIndex++;
+      await quietly(async () => store.putPart(spec.id, index, await piece.arrayBuffer()));
+    }
     pending = [];
     pendingBytes = 0;
   };
+  if (env.keepParts) {
+    // What an earlier page received before it was closed.
+    try {
+      const kept = (await store.readParts(spec.id)) as (ArrayBuffer | null)[];
+      if (kept.reduce((n, p) => n + p!.byteLength, 0) > spec.bytes) await restart();
+      else {
+        for (let i = 0; i < kept.length; i++) {
+          const p = new Uint8Array(kept[i]!);
+          hash.update(p);
+          chunks.push(new Blob([p]));
+          received += p.byteLength;
+          kept[i] = null;
+        }
+        partIndex = kept.length;
+      }
+    } catch {
+      await restart();
+    }
+    onBytes(received);
+  }
   let failures = 0;
   let lastError: unknown = null;
   while (failures < MAX_ATTEMPTS) {
     if (signal?.aborted) throw new AnalysisError('cancelled');
     const before = received;
     try {
-      const res = await fetchFn(spec.url, { signal, headers: received > 0 ? { Range: `bytes=${received}-` } : undefined });
-      if (res.status === 206 && received > 0 && rangeStart(res.headers.get('Content-Range')) === received) {
-        // resuming
-      } else if (res.status === 200) {
-        if (received > 0) restart();
-      } else {
-        await res.body?.cancel().catch(() => {});
-        throw new Error(`HTTP ${res.status}`);
-      }
-      if (!res.body) throw new Error('no body');
-      const reader = res.body.getReader();
-      try {
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          if (received + value.byteLength > spec.bytes) throw new IntegrityError('more bytes than expected');
-          hash.update(value);
-          pending.push(value);
-          pendingBytes += value.byteLength;
-          received += value.byteLength;
-          if (pendingBytes >= LARGE_PIECE_BYTES) flush();
-          onBytes(received);
+      if (received < spec.bytes) {
+        const res = await fetchFn(spec.url, { signal, headers: received > 0 ? { Range: `bytes=${received}-` } : undefined });
+        if (res.status === 206 && received > 0 && rangeStart(res.headers.get('Content-Range')) === received) {
+          // resuming
+        } else if (res.status === 200) {
+          if (received > 0) await restart();
+        } else {
+          await res.body?.cancel().catch(() => {});
+          throw new Error(`HTTP ${res.status}`);
         }
-      } finally {
-        await reader.cancel().catch(() => {});
+        if (!res.body) throw new Error('no body');
+        const reader = res.body.getReader();
+        try {
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (received + value.byteLength > spec.bytes) throw new IntegrityError('more bytes than expected');
+            hash.update(value);
+            pending.push(value);
+            pendingBytes += value.byteLength;
+            received += value.byteLength;
+            if (pendingBytes >= LARGE_PIECE_BYTES) await flush();
+            onBytes(received);
+          }
+        } finally {
+          await reader.cancel().catch(() => {});
+        }
       }
       if (received !== spec.bytes) throw new Error(`incomplete: ${received} of ${spec.bytes} bytes`);
-      flush();
+      await flush();
       if (hash.hex() !== spec.sha256) throw new IntegrityError(`unexpected SHA-256 for ${spec.id}`);
       const blob = new Blob(chunks);
       chunks = [];
       await quietly(() => store.putBlob(spec.id, spec.bytes, spec.sha256, blob));
+      if (env.keepParts) await quietly(() => store.clearParts(spec.id));
       return blob;
     } catch (e) {
       if (isAbort(e, signal)) throw new AnalysisError('cancelled');
       lastError = e;
       if (e instanceof IntegrityError) {
-        restart();
+        await restart();
         failures++;
       } else if (received === before) failures++;
       // A connection that brought bytes before dropping is not a failure: it resumes.
-      flush();
+      await flush();
       if (failures < MAX_ATTEMPTS) {
         try {
-          await sleep(800 * Math.max(1, failures), signal);
+          await sleep(waitAfter(failures), signal);
         } catch {
           throw new AnalysisError('cancelled');
         }

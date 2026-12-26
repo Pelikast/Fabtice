@@ -74,7 +74,8 @@ export function formatSize(bytes: number): string {
  */
 export function estimateSentence(choice: ModelChoice, seconds: number, share = 1): string {
   const time = formatWait(estimateSeconds(choice.model, choice.backend, knownDevice(), seconds, share));
-  return choice.model.speed.measured ? t('separation.estimate', { time }) : t('separation.estimateGuess', { time });
+  // Measured on computers only: on a tablet or a phone it is a guess until their own reports come back.
+  return choice.model.speed.measured && !knownDevice().phone ? t('separation.estimate', { time }) : t('separation.estimateGuess', { time });
 }
 
 /** The estimated wait alone (the new-piece dialog does not know the piece's length yet: a typical 4-minute piece). */

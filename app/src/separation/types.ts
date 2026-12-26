@@ -11,6 +11,7 @@
 // slice). Resampling to the tool's rate (44.1 kHz for the three tools of the
 // prototype) and back is the separator's business.
 
+import type { UnfinishedKeeper } from './unfinished';
 import type { PcmAudio } from '../audio/pcm';
 import type { SeparationBackend, StemId } from '../model/separation';
 import type { SeparationReport } from './report';
@@ -89,6 +90,8 @@ export type ModelListSource = 'remote' | 'bundled';
 export interface DeviceProfile {
   /** Phone or tablet (touch first, little memory, the page may be killed under pressure). */
   phone: boolean;
+  /** An iPad or an Android tablet (`phone` is then true too): more room for the page than a phone. */
+  tablet?: boolean;
   /** Graphics path for computing: `none` (no WebGPU), `fallback` (a software adapter), `apple`, `other` (a real GPU of another maker). */
   gpu: 'none' | 'fallback' | 'apple' | 'other';
   /** The browser engine: Safari's graphics path failed in phase 0 on the owner's Mac (device lost). */
@@ -153,6 +156,8 @@ export interface SeparationRequest {
    * The separator rests after each slice and, on the processor, uses fewer threads.
    */
   loadShare?: number;
+  /** Keeps the stretches as they come, and starts from those of an interrupted run (`unfinished.ts`). */
+  keeper?: UnfinishedKeeper;
 }
 
 export interface SeparatedTrack {

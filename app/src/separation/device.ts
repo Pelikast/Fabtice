@@ -3,8 +3,9 @@
 // Pure functions (`assessDevice`, `chooseModel`, `estimateSeconds`) tested in
 // Node; `probeDevice()` is the one part that asks the browser. The rules come
 // from the phase 0 measurements on the owner's devices (CLAUDE.md):
-//   - a phone gets the lightest tool (the page of an iPhone was killed for
-//     memory with it already: the separator must keep memory low there);
+//   - a phone or a tablet gets the best tool computed in stages (`engine/staged.ts`):
+//     0.45 to 0.8 GB, where the « light » one takes 1.5 GB in one block (it got the
+//     page of an iPhone closed by the system). Slow; to confirm on real devices;
 //   - Safari's graphics path failed (device lost) on the M1, and its processor
 //     path ran the best tool at 4.0 times the duration, close to Chrome's
 //     graphics path (3.6): in Safari, the processor directly;
@@ -16,6 +17,7 @@
 // never changed behind their back (and a graphics failure keeps the tool).
 
 import type { SeparationBackend } from '../model/separation';
+import { cpuMemoryBytes, stagedManifestFor } from './staged';
 import { stretchedSeconds } from '../settings/easeLoad';
 import type { DeviceProfile, ModelChoice, SeparationModelSpec } from './types';
 
@@ -36,12 +38,14 @@ export function assessDevice(sig: DeviceSignals): DeviceProfile {
   const ua = sig.userAgent;
   const ipadAsMac = /Macintosh/.test(ua) && sig.maxTouchPoints > 1;
   const phone = /iPhone|iPad|iPod|Android|Mobile/i.test(ua) || ipadAsMac;
+  const tablet = /iPad/.test(ua) || ipadAsMac || (/Android/.test(ua) && !/Mobile/.test(ua));
   const chromium = /Chrome\/|Chromium\/|Edg\//.test(ua) || sig.desktopApp;
   const browser: DeviceProfile['browser'] = chromium ? 'chromium' : /Firefox\//.test(ua) ? 'firefox' : /Safari\//.test(ua) ? 'safari' : 'other';
   let gpu: DeviceProfile['gpu'] = 'none';
   if (sig.gpu) gpu = sig.gpu.isFallback ? 'fallback' : /apple/i.test(sig.gpu.vendor) ? 'apple' : 'other';
   return {
     phone,
+    ...(tablet ? { tablet } : {}),
     gpu,
     browser,
     memoryGB: typeof sig.deviceMemory === 'number' && sig.deviceMemory > 0 ? sig.deviceMemory : null,
@@ -50,11 +54,17 @@ export function assessDevice(sig: DeviceSignals): DeviceProfile {
   };
 }
 
+/** A phone, not a tablet. */
+export const isSmallPhone = (d: DeviceProfile): boolean => d.phone && !d.tablet;
+
 /** True when the device can spare the tool's memory (unknown memory: assumed fine on a computer). */
-function fits(model: SeparationModelSpec, d: DeviceProfile): boolean {
-  if (d.memoryGB === null) return !d.phone || model.memoryBytes <= 600e6;
+function fits(model: SeparationModelSpec, d: DeviceProfile, backend: SeparationBackend): boolean {
+  const need = backend === 'cpu' ? cpuMemoryBytes(model, isSmallPhone(d)) : model.memoryBytes;
+  // A phone or a tablet closes a page that takes too much, without a word: only what was measured to stay small.
+  if (d.phone) return stagedManifestFor(model.file.sha256) !== null;
+  if (d.memoryGB === null) return true;
   // Leave half of what the browser reports to the rest of the page and the system.
-  return model.memoryBytes <= d.memoryGB * 1e9 * 0.5;
+  return need <= d.memoryGB * 1e9 * 0.5;
 }
 
 /** Main tools, best first. */
@@ -67,11 +77,13 @@ export function chooseModel(models: readonly SeparationModelSpec[], d: DevicePro
   const tools = mainTools(models);
   if (tools.length === 0) return null;
   const lightest = [...tools].sort((a, b) => a.memoryBytes - b.memoryBytes)[0]!;
-  const best = tools.find((m) => fits(m, d)) ?? lightest;
-  const balanced = tools.find((m) => m.quality < tools[0]!.quality && fits(m, d)) ?? best;
   const usableGpu = d.gpu === 'apple' || d.gpu === 'other';
+  // Always the processor on a phone or a tablet: the graphics path takes the memory of the whole network at once.
+  const backend: SeparationBackend = usableGpu && !d.phone && d.browser !== 'safari' ? 'gpu' : 'cpu';
+  const best = tools.find((m) => fits(m, d, backend)) ?? lightest;
+  const balanced = tools.find((m) => m.quality < tools[0]!.quality && fits(m, d, backend)) ?? best;
 
-  if (d.phone) return { model: lightest, backend: usableGpu && d.browser !== 'safari' ? 'gpu' : 'cpu', reason: 'téléphone ou tablette' };
+  if (d.phone) return { model: best, backend, reason: d.tablet ? 'tablette : calcul par étapes, sur le processeur' : 'téléphone : calcul par étapes, sur le processeur' };
   if (d.browser === 'safari') {
     // The graphics path fails in Safari (phase 0): the processor, which on Apple silicon runs the best tool nearly as fast.
     return d.gpu === 'apple'
@@ -89,7 +101,7 @@ export function resolveModel(models: readonly SeparationModelSpec[], d: DevicePr
   if (setting === 'auto') return auto;
   const chosen = models.find((m) => m.id === setting && m.kind === 'main');
   if (!chosen) return auto;
-  const gpu = (d.gpu === 'apple' || d.gpu === 'other') && d.browser !== 'safari';
+  const gpu = (d.gpu === 'apple' || d.gpu === 'other') && !d.phone && d.browser !== 'safari';
   return { model: chosen, backend: gpu ? 'gpu' : 'cpu', reason: 'choisi dans les réglages avancés' };
 }
 

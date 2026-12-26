@@ -589,6 +589,16 @@ rangs avec la lecture au pouce. Le zoom se fait en pinçant : la barre d'outils
 ne garde que le magnétisme et Auto. La page elle-même ne défile jamais
 horizontalement.
 
+## Tablette et téléphone couché
+
+De 761 à 1100 px de large (iPad debout), le transport passe sur deux lignes : position, lecture et
+sous-grille en haut ; tonalité, tempo, « Appliquer » et métronome centrés dessous. Le titre de la grille
+garde sa ligne, et la tonalité, l'instrument et « Imprimer » passent dessous. Un téléphone couché (moins
+de 560 px de haut) garde une seule ligne serrée, sans la sous-grille, qui reste dans les réglages.
+
+Au doigt (`pointer: coarse`), à toutes les tailles, chaque commande s'attrape sur 40 px. Font exception
+ce qui est dense par nature ou aligné sur la frise : têtes de la règle (36 px), accords d'une mesure, repères de la règle, curseurs de volume, M et S.
+
 ## Mouvement
 
 - 140 ms pour un changement d'état (survol, bouton), 220 ms pour une entrée

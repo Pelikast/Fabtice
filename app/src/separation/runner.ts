@@ -31,9 +31,11 @@ import { getModelList } from './models';
 import { setSeparationProgress, separationProgressStore } from './progress';
 import { keepSeparationReport } from './report';
 import { getSeparator } from './index';
+import { offerUnfinished, unfinishedStore } from './unfinishedOffer';
+import { UnfinishedKeeper } from './unfinished';
 import { SeparationError, type ModelChoice, type SeparatedTrack, type SeparationProgress, type ToolsUsage } from './types';
 
-let running: { projectId: string; abort: AbortController } | null = null;
+let running: { projectId: string; abort: AbortController; keeper: UnfinishedKeeper | null } | null = null;
 
 export function isSeparating(): boolean {
   return running !== null;
@@ -48,6 +50,7 @@ export function currentChoice(s: AppState = appStore.getState()): ModelChoice | 
 export function cancelSeparation(): void {
   if (!running) return;
   running.abort.abort();
+  void running.keeper?.drop().then(() => offerUnfinished(null));
   running = null;
   if (appStore.getState().separationRun.status === 'running') setSeparationRun({ status: 'idle' });
 }
@@ -87,7 +90,13 @@ export async function startSeparation(options: StartOptions = {}): Promise<void>
     return;
   }
   const abort = new AbortController();
-  const mine = { projectId: project.id, abort };
+  // A tablet or a phone may close the page at any time: what is separated is kept as it comes.
+  const keeper =
+    knownDevice().phone && getSeparator().kind === 'onnx'
+      ? new UnfinishedKeeper({ audioId: whole.audio.id, toolSha256: choice.model.file.sha256, frames: audio.frames, channels: choice.model.stems.length * (audio.mono ? 1 : 2), stems: [...(options.stems ?? [])] })
+      : null;
+  offerUnfinished(null);
+  const mine = { projectId: project.id, abort, keeper };
   running = mine;
   const stillMine = () => running === mine && store.getState().project?.id === project.id;
   const startedAt = new Date().toISOString();
@@ -116,6 +125,7 @@ export async function startSeparation(options: StartOptions = {}): Promise<void>
       signal: abort.signal,
       // « Alléger le travail pour l'appareil »: read now, for the whole run (a change applies to the next one).
       loadShare: currentLoadShare(),
+      ...(keeper ? { keeper } : {}),
     });
     if (!stillMine()) return;
     const parts = gatherParts(out.tracks, options.stems ?? []);
@@ -143,6 +153,7 @@ export async function startSeparation(options: StartOptions = {}): Promise<void>
       pieceSeconds: audio.frames / audio.sampleRate,
     };
     const change = await applySeparation(summary, registered);
+    void keeper?.drop();
     // A real separation leaves its measurement report (« Copier le rapport », the Mac app's diagnostics).
     if (out.report) keepSeparationReport(id, out.report);
     setSeparationProgress({ fraction: 1, remainingSeconds: 0, download: null });
@@ -153,6 +164,7 @@ export async function startSeparation(options: StartOptions = {}): Promise<void>
     if (change.setAside.length) void releaseKept(project.id, change.setAside);
   } catch (e) {
     if (!stillMine()) return;
+    if (keeper) void keeper.settled().then(() => unfinishedStore.getState().look());
     const code = e instanceof SeparationError ? e.code : 'failed';
     setSeparationRun(code === 'cancelled' ? { status: 'idle' } : { status: 'error', projectId: project.id, code });
   } finally {

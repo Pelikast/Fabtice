@@ -27,6 +27,8 @@ export interface SeparationReport {
   /** When the graphics path failed: how, at which segment (1-based in the text), the runtime's message. */
   fallback: { stage: string; segment: number | null; message: string } | null;
   pieceSeconds: number;
+  /** An interrupted separation went on from here (what was done before is not in the times below). */
+  resumedSeconds?: number;
   channels: 'mono' | 'stereo';
   /** Seconds of music each segment adds (the step between two segments). */
   segmentSeconds: number;
@@ -71,7 +73,8 @@ export function formatSeparationReport(r: SeparationReport): string {
   } else L.push(t('separationReport.noFallback'));
   L.push(t('separationReport.piece', { s: n1(r.pieceSeconds), channels: t(r.channels === 'mono' ? 'separationReport.mono' : 'separationReport.stereo') }));
   L.push(t('separationReport.segments', { n: r.segments, s: n2(r.segmentSeconds) }));
-  L.push(t('separationReport.compute', { s: n1(r.computeSeconds), x: n2(r.computeSeconds / Math.max(1e-9, r.pieceSeconds)) }));
+  if (r.resumedSeconds) L.push(t('separationReport.resumed', { s: n1(r.resumedSeconds) }));
+  L.push(t('separationReport.compute', { s: n1(r.computeSeconds), x: n2(r.computeSeconds / Math.max(1e-9, r.pieceSeconds - (r.resumedSeconds ?? 0))) }));
   for (const b of ['gpu', 'cpu'] as const) {
     const s = r.perSegment[b];
     if (s !== null) L.push(t('separationReport.perSegment', { where: where(b), s: n2(s), x: n2(s / r.segmentSeconds) }));

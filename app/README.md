@@ -29,6 +29,7 @@ le stockage.
 | `npm run test:engine` | après `build` (et, en option, `build:desktop`) : mesures du vrai moteur audio dans Chromium (tonalité, tempo, boucle, métronome, limiteur, charge ; sections 14 à 18 : le rendu d'« Appliquer » joué tel quel, passages préécoute/rendu, boucle, métronome, sept pistes ; sections 19 à 22, lot 4 : 4/4 avec temps forts et faibles et volume, 7/8 regroupé, boucle avec décompte, boucle qui accélère, mesurés contre la grille) |
 | `npm run test:analysis` | après `build` : le **vrai** analyseur dans Chromium (télécharge les outils d'analyse depuis Hugging Face : réseau nécessaire). Le morceau d'essai du prototype passe par l'interface et le résultat est comparé à ce qu'on en sait et à ce que le prototype trouve ; deuxième usage sans téléchargement ; le panneau d'état qui s'ouvre seul au premier téléchargement (il se referme seul à la fin de l'analyse, reste ouvert si l'utilisateur y a touché ou en cas d'erreur) ; annulation (panneau, nouvel import, pendant le téléchargement) ; réseau absent ; téléchargement abîmé (refusé, repris, refusé pour de bon) ; reprise d'un téléchargement interrompu ; lecture pendant l'analyse ; morceau de 4 minutes ; chiffres de durée, de mémoire et de plus longue tâche du fil principal. `FABTICE_ANALYSIS_ONLY=<nom>` n'en lance qu'une partie |
 | `npm run test:separation` | après `build` : les écrans du lot 3 dans Chromium (séparation : fenêtre « Nouveau morceau », panneau, téléchargement, progression, repli, annulation, échec, pistes dans leurs teintes, morceau entier et retour, « Libérer la place » ; réglages avancés ; « Appliquer » ; « Exporter le son » avec un WAV et une archive téléchargés et relus) à 1280 × 800, 960 × 640 et 390 × 844 (dans la fenêtre, au-dessus du transport), puis des instruments de **taille réelle** gardés et rouverts après rechargement (profil persistant). `FABTICE_SEPARATION_OUT` pour les captures, `FABTICE_SEPARATION_ONLY=screens\|flows\|export\|storage` |
+| `npm run test:tablet` | après `build` : chaque écran et chaque fenêtre sur iPad et iPhone, dans les deux sens (Chromium avec écran tactile, pas Safari) : rien ne déborde, rien ne se chevauche dans le transport, cibles d'environ 40 px |
 | `npm run test:separation-real` | après `build` : le **vrai** séparateur dans Chromium, sur le processeur (télécharge SCNet, 13 Mo, depuis Hugging Face : réseau nécessaire ; quelques minutes) : 25 s du morceau d'essai de l'analyse importées puis séparées par l'interface (progression qui ne recule pas, temps restant, longueurs exactes, somme des parties comparée au morceau, « Copier le rapport »), deuxième séparation sans téléchargement puis `forgetTools`, annulation en cours de route, repli du chemin « graphique » simulé au segment 3 (`&repli-essai=2`) avec un résultat identique. `FABTICE_SEPARATION_TOOLS=1` : HTDemucs et BS-RoFormer sur 12 s (409 Mo téléchargés) ; `FABTICE_SEPARATION_MEMORY=1` : mémoire de pointe de chaque outil sur un morceau de quatre minutes (long ; `FABTICE_SEPARATION_MEMORY_TOOLS`, `FABTICE_SEPARATION_MEMORY_SECONDS`). `FABTICE_SEPARATION_REAL_ONLY=first\|cancel\|fallback\|tools\|memory` |
 | `npm run test:separation-prototype` | après `build` : le port contre le prototype, dans Chromium sur le processeur : pour chaque outil, le code du prototype et celui de l'app sur la même entrée à 44,1 kHz avec la même session ; chaque partie doit coïncider à moins de −80 dB. Télécharge les trois outils (422 Mo) ; quelques minutes. `FABTICE_PROTO_TOOLS` pour en choisir, `FABTICE_PROTO_FP32=1` pour comparer aussi HTDemucs en poids 32 bits |
 | `npm run test:memory` | après `build`, au premier plan : la mémoire d'un morceau de cinq minutes stéréo en une piste puis en sept, avec le vrai moteur ; puis le jeu « Appliquer » de ces sept pistes à 0,7 (taille, budget de l'appareil, libération) (chiffres affichés) |
@@ -446,7 +447,7 @@ séparation est abandonné et une phrase calme le dit
 | `types.ts` | le contrat : `Separator` (`separate(request)`, `isCached`, `toolsUsage`, `forgetTools`), `SeparationRequest` (audio `PcmAudio`, outil, `backend: 'auto' \| 'cpu'`, `onProgress`, `onTrack` facultatif, `signal`), `SeparationProgress` (étape, fraction qui ne recule jamais, **temps restant mesuré**, octets, carte graphique ou processeur, `fellBack`), `SeparationOutput`, `SeparationError` (`cancelled`, `download-failed`, `unsupported`, `memory`, `unknown-model`, `failed`), `SeparationModelSpec`, `DeviceProfile`, `ModelChoice` |
 | `models.json` | **la liste des outils**, gardée dans ce dépôt : les trois paliers du prototype (BS-RoFormer SW, HTDemucs 6 sources, SCNet), adresse figée, taille, SHA-256 (identiques au prototype, un test le vérifie), page source, licence connue en français, `licenceUnclear`, vitesses (mesurées ou estimées, dit), mémoire, réglages du prototype (`config`, opaque pour l'app) |
 | `models.ts` | lecture de la liste : copie embarquée, et au lancement `refreshModelList()` va chercher `models.json` à son adresse brute publique (`REMOTE_MODEL_LIST_URL`, branche `main`), avec une limite de temps ; **validation stricte** (`validateModelList` : https, hôte autorisé `huggingface.co`, révision de 40 caractères, SHA-256, taille, parties connues ; un document qui échoue est ignoré en entier, jamais à moitié). Une liste distante vide est valable : tous les outils sont retirés. Pas de requête sur les adresses de test et de démonstration, ni depuis la machine elle-même (développement, vérifications), sauf `?outils=distant` |
-| `device.ts` | **choix automatique, pur et testé** : `assessDevice` (téléphone, navigateur, puce graphique, mémoire, cœurs), `chooseModel` (téléphone → le plus léger ; Safari → processeur, le meilleur outil sur puce Apple ; puce Apple ailleurs → le meilleur sur la carte graphique ; autre puce ou aucune → l'outil équilibré ; un outil que la mémoire ne tient pas est sauté), `resolveModel` (le réglage avancé gagne tant que son outil est dans la liste), `estimateSeconds` (vitesse de la liste × durée, plus lent avec peu de cœurs) ; `probeDevice()` (WebGPU, mémoire) une fois par page |
+| `device.ts` | **choix automatique, pur et testé** : `assessDevice` (téléphone, navigateur, puce graphique, mémoire, cœurs), `chooseModel` (téléphone ou tablette → le meilleur, par étapes, sur le processeur ; Safari → processeur, le meilleur outil sur puce Apple ; puce Apple ailleurs → le meilleur sur la carte graphique ; autre puce ou aucune → l'outil équilibré ; un outil que la mémoire ne tient pas est sauté), `resolveModel` (le réglage avancé gagne tant que son outil est dans la liste), `estimateSeconds` (vitesse de la liste × durée, plus lent avec peu de cœurs) ; `probeDevice()` (WebGPU, mémoire) une fois par page |
 | `mock.ts` | `MockSeparator` : copies filtrées par bandes (graves pour la basse, médium pour la voix…), au rythme voulu, avec premier téléchargement, repli sur le processeur, annulation et erreurs ; le panneau dit « Outil d'essai » quand il est en service |
 | `index.ts` | la fabrique `getSeparator()` : le vrai séparateur par défaut dans un navigateur, le factice dans Node et sur les adresses de test et de démonstration (`?separation=lente\|instant\|repli\|echec`…), `?separation=reel` pour forcer le vrai ; `SEPARATION_TOOLS_DB` |
 | `runner.ts` | lancement (`startSeparation({ stems })`, `startAutoSeparation` après un import), annulation, rassemblement des parties non demandées dans « Autres » (`gatherParts`), écriture sur l'appareil puis mise en place, `freeSeparatedTracks`, `separationUsage` |
@@ -541,7 +542,7 @@ d'un segment sur le processeur (Chromium termine le fil quand le calcul de
 WebAssembly rend la main) ; sa mémoire est alors rendue.
 
 **Téléchargement et place** : `analysis/models/download.ts` (reprise, SHA-256,
-trois essais) avec `openModelStore(SEPARATION_TOOLS_DB, { blobs: true })`. Deux
+cinq essais) avec `openModelStore(SEPARATION_TOOLS_DB, { blobs: true })`. Deux
 changements dans ce module partagé, sans effet sur l'analyse : le fichier est
 désormais assemblé dans **un seul tampon** de sa taille (avant : les morceaux de
 2 Mo plus leur concaténation, soit 706 Mo pour les 353 Mo de BS-RoFormer), et la
@@ -571,6 +572,22 @@ encore sur `main` : la requête reçoit un 404 et la copie embarquée reste en
 service, sans un mot à l'écran (Chromium note seulement le 404 dans sa
 console) ; une liste illisible ou invalide fait de même (tests unitaires de
 `models.test.ts`, test de bout en bout de l'app Mac).
+
+#### BS-RoFormer SW par étapes, reprise (décembre 2026)
+
+Sur le **processeur**, le worker ne charge plus ce réseau d'un bloc (`engine/staged.ts`, graphes sans poids
+dans `assets/bs-roformer/`, avec leur README) : découpe en bandes, 12 paires de blocs, normalisation, six
+masques, assemblage. Chaque session lit ses tranches du fichier gardé en Blob, et un bloc calcule ses lignes
+en quatre paquets. `staged.ts` ne le permet que pour le fichier dont le SHA-256 est dans le manifeste. Deux
+réglages : masques gardés chargés (650 à 760 Mo) ou chargés l'un après l'autre (`lean`, téléphones, 450 Mo) ;
+d'un bloc, 4 000 Mo. Page entière : 0,93 et 1,2 Go. Attention, un contexte Playwright
+ordinaire garde IndexedDB en mémoire vive et compte le fichier du modèle en plus : mesurer avec un profil sur
+disque. Écart : −109,6 dB (`staged.real.test.ts`, avec `FABTICE_BSR=<fichier>`).
+
+`device.ts` donne ce calcul aux tablettes et téléphones (`tablet` les distingue), toujours sur le
+processeur. `unfinished.ts` y garde les morceaux déjà séparés dans une base à part, un travail à la fois ;
+`unfinishedOffer.ts` propose « Reprendre la séparation » (scénario `resume` de `test:separation-real`).
+`util/keepAwake.ts` garde l'écran allumé pendant un calcul ou la lecture.
 
 #### Mesures (cette machine : 4 cœurs, pas de carte graphique, Chromium sans tête ; d'autres travaux tournaient en même temps : elles ne valent pas pour les appareils du propriétaire)
 
@@ -2437,7 +2454,7 @@ chantiers suivent, chacun dans son dossier.
   pour les trois fichiers. Chaque fichier est vérifié par son SHA-256 avant usage
   (et à chaque lecture depuis l'appareil : une copie abîmée est jetée et
   retéléchargée) ; un fichier complet qui ne correspond pas est **refusé, jamais
-  gardé**, et repris du début ; trois essais au plus (attentes de 0,8 s puis 1,6 s),
+  gardé**, et repris du début ; cinq essais au plus (attentes de 0,8 s, doublées à chaque fois),
   puis `download-failed` (« Les outils d'analyse n'ont pas pu être téléchargés.
   Vérifiez votre connexion… le morceau reste jouable » : l'analyse se relance par
   « Analyser de nouveau »). Progression réelle en octets sur tous les fichiers à

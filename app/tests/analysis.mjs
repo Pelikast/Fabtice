@@ -677,7 +677,7 @@ scenarios.integrity = async () => {
   await analysisEnded(page, 60000);
   const st = await state(page);
   check('always damaged: refused, the analysis stops with the download error', st.run.status === 'error' && st.run.code === 'download-failed', JSON.stringify(st.run));
-  check('always damaged: tried three times, no more', seen === 3, `${seen} requests`);
+  check('always damaged: tried five times, no more', seen === 5, `${seen} requests`);
   kept = await keptTools(page);
   check('always damaged: the damaged file is not kept', !kept.files['beat-this-logmel'] && !kept.parts['beat-this-logmel'], JSON.stringify(kept));
   check('always damaged: the piece stays usable', st.engine === 'ready' && st.tracks === 1);

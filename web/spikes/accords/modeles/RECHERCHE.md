@@ -563,3 +563,21 @@ il donne le coût par 30 s de son.
    (processeur et carte graphique), et la mémoire.
 6. Tsumugi avec des fenêtres plus courtes (pour la mémoire), et en float16
    stocké sur du vrai son.
+
+## Nouvelle recherche, 26 décembre 2026
+
+Hugging Face (nouveautés et mises à jour) et recherche web, à la demande du propriétaire. Rien n'a été
+essayé : ce sont les chiffres des auteurs, mesurés sur de la musique pop, pas sur du jazz.
+
+- **Accords : rien de meilleur.** Tsumugi-Chords est toujours à la révision de l'app et toujours premier
+  dans le tableau de son auteur (fondamentale 0,901, septièmes 0,867 ; SheetSage2 0,821 et 0,762 ;
+  SheetSage2-Refined 0,864 et 0,829). Les dépôts récents sont des conversions de modèles déjà vus
+  (lv-chordia-onnx, songlab-chord : ChordMini, chordwave : BTC). ChordaCraft lit des notes, pas du son.
+  Aucun poids publié pour un modèle appris sur JSIR (jazz).
+- **À essayer : [SheetSage2-Refined](https://huggingface.co/anime-song/SheetSage2-Refined)** (CC BY-NC
+  4.0, mis à jour le 5 novembre). Il avait été écarté pour son encodeur de 2,7 Go ; or c'est celui que
+  l'app télécharge déjà depuis la 1.0.2 pour « SheetSage2 ». Il ne resterait que de petites têtes (8 à
+  70 Mo) : temps et premiers temps (0,981 et 0,978 ; mesures impaires 0,884 contre 0,733), tonalité avec
+  modulations, sections, mélodie. Ordinateurs seulement. Première mesure à faire : nos deux erreurs
+  connues, le tempo lu à la moitié et la grille décalée d'un temps.
+- **Séparation : rien de meilleur** que BS-RoFormer SW en six instruments.

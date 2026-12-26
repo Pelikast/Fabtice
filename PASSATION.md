@@ -1,5 +1,15 @@
 # Passation — état du projet
 
+## 26 décembre 2026 : iPad et téléphones (en cours, pas publié)
+
+- Plan et état : **`v1/PLAN-IPAD-TELEPHONES.md`**. Travail sur la branche `claude/epic-tesla-pyqdks`, rien sur
+  `main` : un envoi sur `main` fabriquerait une version. Avant de publier, il faudra un numéro de version
+  et sa section dans `CHANGELOG.md`.
+- **On attend du propriétaire** : un déploiement Netlify, les essais sur l'iPad et l'iPhone avec
+  « Copier le rapport », et toujours les projets `.fab` corrigés.
+- Modèles cherchés le 26 décembre : voir la fin de `web/spikes/accords/modeles/RECHERCHE.md`. Rien de meilleur
+  pour les accords ; une piste pour les temps, la tonalité et les sections (SheetSage2-Refined).
+
 ## Où on en est le 21 novembre 2026 : version 1.0.3, plan « Accords et structure »
 
 À lire d'abord. Les versions 1.0.1 et 1.0.2 (18 novembre) ont amélioré les accords
@@ -496,7 +506,7 @@ Limites connues :
 - Sur le processeur, ici : SCNet 2 fois la durée du morceau, HTDemucs 2,7
   fois, BS-RoFormer 17,7 fois ; mémoire de pointe +1,5 Go, +2,9 Go, +4,7 Go.
   Les vitesses de `models.json` pour HTDemucs et SCNet sont des estimations.
-- **iPhone non résolu** : SCNet demande plus de 1,3 Go à lui seul (segment
+- **iPhone** (résolu en principe le 26 décembre 2026 par le calcul par étapes, à confirmer) : SCNet demande plus de 1,3 Go à lui seul (segment
   fixe de 11 s). Il faudrait une autre conversion ou un outil plus léger.
 - « Appliquer » est long sur un gros morceau : ici 15 à 20 s de calcul par
   minute de piste stéréo et par worker (sept pistes de cinq minutes : 5 à 6

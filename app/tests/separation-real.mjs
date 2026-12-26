@@ -17,6 +17,8 @@
 //   - fallback: the « graphics » path failing at segment 2 (simulated on the
 //     processor, `?separation=reel&repli-essai=2`): the processor goes on with
 //     the same tool from where it stopped; same result as without the failure;
+//   - resume: on a phone (its browser's name), the page closed mid-run: the next opening offers to go on, nothing
+//     already done is computed again, same lengths, and what was kept for it is deleted at the end;
 //   - tools (FABTICE_SEPARATION_TOOLS=1, long: downloads 409 MB): HTDemucs and
 //     BS-RoFormer on 12 s, to prove they load and run on the processor path;
 //     time per segment;
@@ -423,6 +425,41 @@ try {
     browser = null;
   }
 
+  // ------------------------------------------------------------------ the page closed mid-run, on a phone
+  if (run('resume')) {
+    browser = await launch();
+    const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1' });
+    const { page, errors } = await open(context);
+    await importPiece(page, await excerpt(page, 4, 40), 'reprise.wav');
+    await sleep(1500); // the piece kept on the device
+    await startFromPanel(page, 'scnet');
+    await page.waitForFunction(() => {
+      const r = window.__fabtice.store.getState().separationRun;
+      if (r.status === 'error') throw new Error(`the separation stopped: ${r.code}`);
+      return Number(document.querySelector('.panneau-separation [role="progressbar"]')?.getAttribute('aria-valuenow')) >= 45;
+    }, null, { timeout: 110000 });
+    check('resume: told to keep the app on screen', /Gardez Fabtice à l’écran/.test(await page.locator('.panneau-separation').innerText()));
+    await page.reload();
+    await page.waitForSelector('[data-testid="separation-etat"]', { timeout: 60000 });
+    const offer = await page.locator('[data-testid="separation-etat"]').innerText();
+    const kept = Number(/(\d+)/.exec(offer)?.[1]);
+    check('resume: offered beside the title after the page was closed', /Reprendre la séparation/.test(offer) && kept >= 20, offer);
+    await page.click('[data-testid="separation-etat"]');
+    await page.waitForSelector('[data-testid="separation-interrompue"]');
+    await page.click('[data-testid="lancer-separation"]');
+    await separated(page);
+    const c = await compare(page);
+    const report = await page.evaluate((id) => window.__fabtice.lot3.separation.report(id), c.result.id);
+    check('resume: went on from there, four parts of the exact length', /Reprise d’une séparation interrompue/.test(report ?? '') && c.stems.length === 4 && c.frames.every((f) => f === c.wholeFrames), c.frames.join(','));
+    check('resume: the parts sum back close to the piece (no hole)', c.errorDb < -15, `${c.errorDb.toFixed(1)} dB`);
+    await sleep(500);
+    const left = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('fabtice-separation-unfinished'); r.onsuccess = () => { const q = r.result.transaction('stretches').objectStore('stretches').count(); q.onsuccess = () => res(q.result); }; }));
+    check('resume: what was kept for it is deleted', left === 0, `${left}`);
+    check('resume: no page errors', errors.length === 0, errors.join(' | '));
+    await browser.close();
+    browser = null;
+  }
+
   // ------------------------------------------------------------------ the two other tools load and run (long)
   if (run('tools', process.env.FABTICE_SEPARATION_TOOLS === '1')) {
     browser = await launch();
@@ -456,6 +493,8 @@ try {
       browser = await launch();
       const context = await browser.newContext();
       const { page } = await open(context);
+      // FABTICE_SEPARATION_MEMORY_PHONE=1: the settings of a phone (the least memory).
+      if (process.env.FABTICE_SEPARATION_MEMORY_PHONE) await page.evaluate(() => window.__fabtice.lot3.separation.setDevice({ phone: true, gpu: 'none', browser: 'safari', memoryGB: null, cores: 6, desktopApp: false }));
       const wav = await excerpt(page, 0, 240, true);
       await importPiece(page, wav, 'quatre-minutes.wav');
       await page.waitForFunction(() => document.querySelector('.frise')?.dataset.peaks === 'ready', null, { timeout: 120000 }).catch(() => {});

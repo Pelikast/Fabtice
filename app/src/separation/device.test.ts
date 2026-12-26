@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessDevice, chooseModel, estimateSeconds, resolveModel } from './device';
+import { assessDevice, chooseModel, estimateSeconds, isSmallPhone, resolveModel } from './device';
 import { bundledModelList } from './models';
 import type { DeviceProfile } from './types';
 
@@ -42,8 +42,23 @@ describe('the automatic choice of the separation tool (phase 0 measurements)', (
     expect(chooseModel(models, computer({ gpu: 'apple', browser: 'safari', memoryGB: null }))).toMatchObject({ model: { id: 'bs-roformer-sw' }, backend: 'cpu' });
   });
 
-  it('a phone: the lightest tool', () => {
-    expect(chooseModel(models, computer({ phone: true, gpu: 'apple', browser: 'safari', memoryGB: null }))).toMatchObject({ model: { id: 'scnet' }, backend: 'cpu' });
+  it('a phone or a tablet: the best tool, in stages, always on the processor', () => {
+    expect(chooseModel(models, computer({ phone: true, tablet: true, gpu: 'apple', browser: 'safari', memoryGB: null }))).toMatchObject({ model: { id: 'bs-roformer-sw' }, backend: 'cpu' });
+    expect(chooseModel(models, computer({ phone: true, gpu: 'apple', browser: 'safari', memoryGB: null }))).toMatchObject({ model: { id: 'bs-roformer-sw' }, backend: 'cpu' });
+    expect(chooseModel(models, computer({ phone: true, gpu: 'other', browser: 'chromium', memoryGB: 4 }))).toMatchObject({ model: { id: 'bs-roformer-sw' }, backend: 'cpu' });
+    expect(resolveModel(models, computer({ phone: true, gpu: 'other' }), 'scnet')).toMatchObject({ model: { id: 'scnet' }, backend: 'cpu' });
+    // Withdrawn from the list: nothing else is computed in stages, the lightest then.
+    expect(chooseModel(models.filter((m) => m.id !== 'bs-roformer-sw'), computer({ phone: true, memoryGB: null }))).toMatchObject({ model: { id: 'scnet' } });
+  });
+
+  it('tells a tablet from a phone', () => {
+    const of = (userAgent: string, maxTouchPoints: number) => assessDevice({ userAgent, maxTouchPoints, gpu: null, desktopApp: false });
+    expect(of(UA.safariMac, 5)).toMatchObject({ phone: true, tablet: true });
+    expect(isSmallPhone(of(UA.safariMac, 5))).toBe(false);
+    expect(isSmallPhone(of(UA.iphone, 5))).toBe(true);
+    expect(isSmallPhone(of('Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 Chrome/150.0.0.0 Mobile Safari/537.36', 5))).toBe(true);
+    expect(isSmallPhone(of('Mozilla/5.0 (Linux; Android 16; SM-X910) AppleWebKit/537.36 Chrome/150.0.0.0 Safari/537.36', 5))).toBe(false);
+    expect(isSmallPhone(of(UA.safariMac, 0))).toBe(false);
   });
 
   it('an Intel Mac, another graphics chip or none: the balanced tool', () => {
@@ -54,6 +69,8 @@ describe('the automatic choice of the separation tool (phase 0 measurements)', (
 
   it('skips a tool the memory cannot hold', () => {
     expect(chooseModel(models, computer({ gpu: 'apple', memoryGB: 2 }))).toMatchObject({ model: { id: 'htdemucs-6s' } });
+    // On the processor it is computed in stages: 0.8 GB is enough.
+    expect(chooseModel(models, computer({ gpu: 'apple', browser: 'safari', memoryGB: 2 }))).toMatchObject({ model: { id: 'bs-roformer-sw' }, backend: 'cpu' });
     expect(chooseModel(models, computer({ gpu: 'apple', memoryGB: 1 }))).toMatchObject({ model: { id: 'scnet' } });
   });
 

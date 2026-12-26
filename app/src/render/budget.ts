@@ -28,6 +28,8 @@ export interface DeviceFacts {
   cores?: number;
   /** A phone or a tablet (touch-first, small memory). */
   phone: boolean;
+  /** An iPad (`phone` is then true too): twice to three times the room a phone gives a page. */
+  tablet?: boolean;
   /** Forces the budget (tests and demonstrations). */
   budgetBytes?: number;
 }
@@ -49,6 +51,7 @@ export function readDeviceFacts(): DeviceFacts {
     deviceMemoryGb: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : undefined,
     cores: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : undefined,
     phone: /iPhone|iPad|iPod|Android/.test(ua) || touchMac,
+    tablet: /iPad/.test(ua) || touchMac,
   };
 }
 
@@ -61,7 +64,8 @@ const MB = 1024 * 1024;
  * phone, never more than 1.5 GB nor less than 128 MB; when the browser does
  * not say (Safari, Firefox), 768 MB on a computer (every Mac Fabtice runs on
  * has 4 GB or more) and 192 MB on a phone (the page of an iPhone 14 Pro Max
- * was closed by the system during a separation, measured: CLAUDE.md).
+ * was closed by the system during a separation, measured: CLAUDE.md); 512 MB
+ * on an iPad.
  */
 export function renderBudgetBytes(facts: DeviceFacts = readDeviceFacts()): number {
   if (facts.budgetBytes !== undefined) return facts.budgetBytes;
@@ -69,7 +73,7 @@ export function renderBudgetBytes(facts: DeviceFacts = readDeviceFacts()): numbe
     const share = facts.phone ? 1 / 15 : 1 / 10;
     return Math.round(Math.min(1536 * MB, Math.max(128 * MB, facts.deviceMemoryGb * 1024 * MB * share)));
   }
-  return (facts.phone ? 192 : 768) * MB;
+  return (facts.tablet ? 512 : facts.phone ? 192 : 768) * MB;
 }
 
 /** True when the applied render of these tracks fits the budget. */

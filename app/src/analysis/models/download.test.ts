@@ -111,7 +111,7 @@ describe('downloadModel', () => {
     expect(error).toBeInstanceOf(AnalysisError);
     expect(error.code).toBe('download-failed');
     expect(calls.length).toBe(MAX_ATTEMPTS);
-    expect(waits).toEqual([800, 1600]);
+    expect(waits).toEqual([800, 1600, 3200, 6400]);
     expect(await store.getFile('a')).toBeNull();
     expect(await store.readParts('a')).toEqual([]);
   });
@@ -329,5 +329,33 @@ describe('ensureLargeModel (a file kept as a Blob, never in one buffer)', () => 
     await expect(ensureLargeModel(s, { store, fetchFn, sleep: noWait })).rejects.toMatchObject({ code: 'download-failed' });
     expect(calls.length).toBe(MAX_ATTEMPTS);
     expect(await store.getBlob('big')).toBeNull();
+  });
+
+  it('goes on from what a closed page had received (keepParts), and leaves no piece behind', async () => {
+    const content = enc(30_000, 9);
+    const s = await spec('big', content);
+    const store = new MemoryModelStore();
+    // The page is closed at 12 000 bytes: the pieces are on the device.
+    const closed = new AbortController();
+    const first = hub(content, (_n, init, c) => ok(c, new Headers(init?.headers), { failAfter: 12_000 }));
+    await expect(ensureLargeModel(s, { store, fetchFn: first.fetchFn, keepParts: true, signal: closed.signal, sleep: async () => closed.abort() })).rejects.toMatchObject({ code: 'cancelled' });
+    const { fetchFn, calls } = hub(content);
+    const seen: number[] = [];
+    const blob = await ensureLargeModel(s, { store, fetchFn, sleep: noWait, keepParts: true }, (n) => seen.push(n));
+    expect(calls.map((c) => c.range)).toEqual(['bytes=12000-']);
+    expect(seen[0]).toBe(12_000);
+    expect(new Uint8Array(await blob.arrayBuffer())).toEqual(content);
+    expect(await store.readParts('big')).toEqual([]);
+  });
+
+  it('starts again clean when the kept pieces were damaged', async () => {
+    const content = enc(5000, 11);
+    const s = await spec('big', content);
+    const store = new MemoryModelStore();
+    await store.putPart('big', 0, new ArrayBuffer(5000));
+    const { fetchFn, calls } = hub(content);
+    const blob = await ensureLargeModel(s, { store, fetchFn, sleep: noWait, keepParts: true });
+    expect(new Uint8Array(await blob.arrayBuffer())).toEqual(content);
+    expect(calls.map((c) => c.range)).toEqual([null]);
   });
 });

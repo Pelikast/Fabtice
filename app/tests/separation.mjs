@@ -204,8 +204,9 @@ try {
           const c = document.querySelector('.commandes').getBoundingClientRect();
           const r = document.querySelector('.reglages').getBoundingClientRect();
           const g = document.querySelector('.gauche').getBoundingClientRect();
-          // On a phone the transport is stacked: the rows cannot overlap sideways.
-          return window.innerWidth < 760 ? false : r.left < c.right - 0.5 || g.right > c.left + 0.5;
+          // Up to 1100 px the transport is on several rows: over one another means in both directions.
+          const over = (a, b) => a.width > 0 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+          return over(r, c) || over(g, c) || [...document.querySelectorAll('.position, .sous-grille')].some((e) => over(e.getBoundingClientRect(), c));
         });
         check(`${tag}: with « Appliquer » the transport still fits: metronome whole, nothing over the play controls`, metronome.width >= 44 && metronome.x + metronome.width <= width && !overlap, JSON.stringify(metronome));
         await page.screenshot({ path: path.join(out, `appliquer-${tag}.png`) });

@@ -58,6 +58,8 @@ export interface SeparateMessage {
   simulateGpuFailureAt?: number;
   /** « Alléger »: the share of the device's capacity to use (0.2…0.99), absent at full speed. */
   loadShare?: number;
+  /** A phone: the least memory possible, a little slower (`engine/staged.ts`). */
+  lean?: boolean;
 }
 
 export type ToWorker = SeparateMessage | { type: 'cancel' };

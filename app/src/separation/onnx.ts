@@ -26,6 +26,7 @@
 import { PcmWriter, type PcmAudio } from '../audio/pcm';
 import { openModelStore, type ModelStore } from '../analysis/models/store';
 import type { SeparationBackend } from '../model/separation';
+import { isSmallPhone, knownDevice } from './device';
 import type { SeparationReport } from './report';
 import { SEPARATION_STORE_OPTIONS, SEPARATION_TOOLS_DB } from './toolsDb';
 import {
@@ -175,6 +176,7 @@ export class OnnxSeparator implements Separator {
       let readSeconds: number | null = null;
       let computeStarted: number | null = null;
       let written = 0;
+      let resumedAt = 0;
       let segments = 0;
       let lastIndex = -1;
       let lastSegmentAt = now();
@@ -260,6 +262,7 @@ export class OnnxSeparator implements Separator {
           fellBack,
           fallback,
           pieceSeconds: audio.frames / audio.sampleRate,
+          ...(resumedAt > 0 ? { resumedSeconds: resumedAt / audio.sampleRate } : {}),
           channels: audio.mono ? 'mono' : 'stereo',
           segmentSeconds,
           segments,
@@ -354,6 +357,7 @@ export class OnnxSeparator implements Separator {
               if (monoOut) writers[s]!.write(m.offset, p[0]!);
               else writers[s]!.write(m.offset, p[0]!, p[1]);
             });
+            request.keeper?.add(m.offset, parts.flat());
             written = Math.max(written, m.offset + (parts[0]?.[0]?.length ?? 0));
             break;
           }
@@ -407,6 +411,7 @@ export class OnnxSeparator implements Separator {
           fromFrame: written,
           monoOut,
           ...(request.loadShare !== undefined && request.loadShare < 1 ? { loadShare: request.loadShare } : {}),
+          ...(isSmallPhone(knownDevice()) ? { lean: true } : {}),
           ...(path === 'gpu' && this.simulateGpuFailureAt !== undefined ? { simulateGpuFailureAt: this.simulateGpuFailureAt } : {}),
         };
         try {
@@ -418,7 +423,21 @@ export class OnnxSeparator implements Separator {
       };
 
       report();
-      launch(request.backend === 'cpu' ? 'cpu' : 'gpu');
+      const path: WorkerBackend = request.backend === 'cpu' ? 'cpu' : 'gpu';
+      if (!request.keeper) launch(path);
+      else {
+        void request.keeper
+          .resume((offset, ch) => {
+            if (settled) return;
+            writers.forEach((w, s) => (monoOut ? w.write(offset, ch[s]!) : w.write(offset, ch[2 * s]!, ch[2 * s + 1]!)));
+          })
+          .then((from) => {
+            if (settled) return;
+            written = from;
+            resumedAt = from;
+            launch(path);
+          });
+      }
     });
   }
 }
