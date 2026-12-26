@@ -1,9 +1,9 @@
 # Passation — état du projet
 
-## 26 décembre 2026 : iPad et téléphones (en cours, pas publié)
+## 26 décembre 2026 : iPad et téléphones (sur `main`, à essayer)
 
-- Plan et état : **`v1/PLAN-IPAD-TELEPHONES.md`**. Travail sur la branche `claude/epic-tesla-pyqdks`, rien sur
-  `main` : un envoi sur `main` fabriquerait une version. Avant de publier, il faudra un numéro de version
+- Plan et état : **`v1/PLAN-IPAD-TELEPHONES.md`**. Passé sur `main` avec l’accord du propriétaire, sans changer le
+  numéro (1.0.3) : aucune version Mac publiée. Après les essais : 1.0.4, avec son numéro
   et sa section dans `CHANGELOG.md`.
 - **On attend du propriétaire** : un déploiement Netlify, les essais sur l'iPad et l'iPhone avec
   « Copier le rapport », et toujours les projets `.fab` corrigés.
